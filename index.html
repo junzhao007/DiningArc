@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiningArc™ — Supabase Auth Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f1ea;
+      color: #1f2421;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #1d3528;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 13px;
+      color: #5c6660;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 14px 0 6px;
+      color: #37403a;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d5dcd7;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fafaf8;
+    }
+    input:focus {
+      outline: none;
+      border-color: #1d5b41;
+      background: #ffffff;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 14px;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-dark {
+      width: 100%;
+      margin-top: 14px;
+      background: #1b221e;
+      color: #ffffff;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn-row button { flex: 1; }
+    .btn-light {
+      background: #eef2ef;
+      color: #1f2421;
+    }
+    .btn-green {
+      background: #1d5b41;
+      color: #ffffff;
+    }
+    .divider {
+      height: 1px;
+      background: #eceae4;
+      margin: 22px 0 8px;
+    }
+    .status {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #f0f2ef;
+      color: #2f3832;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .status.ok {
+      background: #e8f5ee;
+      color: #144d33;
+      border: 1px solid #b9dfc8;
+    }
+    .status.err {
+      background: #fdecec;
+      color: #8a2424;
+      border: 1px solid #f5c2c2;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>DiningArc™ — Supabase Auth</h1>
+    <p class="subtitle">Paste your Supabase <code>sb_publishable_...</code> key below to test real Sign Up / Sign In.</p>
+
+    <label for="url">Supabase Project URL</label>
+    <input id="url" type="text" value="https://wavxonxwekrpckxbpstv.supabase.co" />
+
+    <label for="key">Publishable / Anon Public Key</label>
+    <input id="key" type="password" placeholder="sb_publishable_..." />
+
+    <button class="btn-dark" id="connectBtn">Connect to Supabase</button>
+
+    <div class="divider"></div>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="you@example.com" />
+
+    <label for="password">Password (min 6 chars)</label>
+    <input id="password" type="password" placeholder="••••••••" />
+
+    <div class="btn-row">
+      <button class="btn-light" id="signupBtn">Sign Up</button>
+      <button class="btn-green" id="signinBtn">Sign In</button>
+      <button class="btn-light" id="signoutBtn">Sign Out</button>
+    </div>
+
+    <div id="status" class="status">Not connected yet.</div>
+  </div>
+
+  <script>
+    let client = null;
+    const statusEl = document.getElementById("status");
+
+    function setStatus(text, type = "") {
+      statusEl.textContent = text;
+      statusEl.className = "status " + type;
+    }
+
+    function requireClient() {
+      if (!client) {
+        setStatus("Click 'Connect to Supabase' first.", "err");
+        return false;
+      }
+      return true;
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      const url = document.getElementById("url").value.trim();
+      const key = document.getElementById("key").value.trim();
+      if (!url || !key) {
+        setStatus("Please enter both Project URL and Public Key.", "err");
+        return;
+      }
+      try {
+        client = window.supabase.createClient(url, key);
+        const { data } = await client.auth.getSession();
+        if (data?.session?.user) {
+          setStatus(`✅ Connected to Supabase!\nSigned in as: ${data.session.user.email}\nID: ${data.session.user.id}`, "ok");
+        } else {
+          setStatus("✅ Connected to Supabase!\nNo active session yet. Try Sign Up or Sign In.", "ok");
+        }
+      } catch (err) {
+        setStatus("Connection error: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      if (!requireClient()) return;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { data, error } = await client.auth.signUp({ email, password });
+      if (error) {
+        setStatus(`❌ Sign Up failed: ${error.message}`, "err");
+      } else {
+        setStatus(`✅ Sign Up success!\nUser: ${data.user?.email}\nID: ${data.user?.id}`, "ok");
+      }
+    });
+
+    document.getElementById("signinBtn").addEventListener("click", async () => {
+      if (!requireClient()) return;
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error) {
+        setStatus(`❌ Sign In failed: ${error.message}`, "err");
+      } else {
+        setStatus(`✅ Signed In!\nUser: ${data.user?.email}\nID: ${data.user?.id}`, "ok");
+      }
+    });
+
+    document.getElementById("signoutBtn").addEventListener("click", async () => {
+      if (!requireClient()) return;
+      const { error } = await client.auth.signOut();
+      if (error) {
+        setStatus(`❌ Sign Out failed: ${error.message}`, "err");
+      } else {
+        setStatus("Signed out cleanly.", "");
+      }
+    });
+  </script>
+</body>
+</html>
