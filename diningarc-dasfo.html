@@ -66,6 +66,13 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button
+          id="lang-btn"
+          onclick="toggleLang()"
+          class="px-2.5 py-1.5 rounded-xl bg-surface border border-line text-[11px] font-semibold text-ink hover:bg-stoneBg transition"
+        >
+          中文
+        </button>
         <!-- Release Wave Preview Switcher (controls FEATURE_FLAGS live) -->
         <select
           id="wave-switcher"
@@ -75,7 +82,7 @@
         >
           <option value="wave3" selected>Wave 3 · Full Sandbox</option>
           <option value="wave2">Wave 2 · DasFo + Split</option>
-          <option value="wave1">Wave 1 · Solo Diner (DasS)</option>
+          <option value="wave1">Wave 1 · Diner as Solo (DasS)</option>
         </select>
 
         <button
@@ -83,7 +90,7 @@
           onclick="toggleCartDrawer()"
           class="px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
         >
-          <span>Family Order</span>
+          <span id="cart-btn-label">Family Order</span>
           <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">0</span>
         </button>
       </div>
@@ -414,6 +421,21 @@
 
   <!-- ==================== APP LOGIC ==================== -->
   <script>
+    let lang = 'en';
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      const z = lang === 'zh';
+      document.getElementById('lang-btn').textContent = z ? 'EN' : '中文';
+      document.getElementById('header-subtitle').textContent = z
+        ? '家庭点餐组织者'
+        : 'Diner as Family Organizer';
+      document.getElementById('cart-btn-label').textContent = z ? '家庭订单' : 'Family Order';
+      document.getElementById('search-input').placeholder = z
+        ? '搜索家庭套餐、厨房或地区...'
+        : 'Search family-style, trays, restaurants, or region...';
+    }
+
     // ==================== CONTROLLED ROLLOUT FEATURE FLAGS ====================
     // Flip these booleans to release a clean subset without deleting tested code.
     const FEATURE_FLAGS = {

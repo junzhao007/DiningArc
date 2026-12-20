@@ -55,24 +55,34 @@
         </div>
         <div>
           <h1 class="text-sm font-bold leading-tight">DiningArc™ <span class="text-sage font-semibold">· FSP</span></h1>
-          <p class="text-[11px] text-inkMuted">Kitchen Console</p>
+          <p id="header-subtitle" class="text-[11px] text-inkMuted">Kitchen Console</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 max-w-full">
         <button
+          id="lang-btn"
+          onclick="toggleLang()"
+          class="px-2.5 py-1.5 rounded-xl bg-surface border border-line text-[11px] font-semibold text-ink hover:bg-stoneBg transition whitespace-nowrap"
+        >
+          中文
+        </button>
+        <button
+          id="owner-btn"
           onclick="openOwnerModal()"
           class="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:bg-stoneBg transition whitespace-nowrap"
         >
           Owner
         </button>
         <button
+          id="invite-btn"
           onclick="openInviteModal()"
           class="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:bg-stoneBg transition whitespace-nowrap"
         >
           Invite Diner
         </button>
         <button
+          id="pin-btn"
           onclick="openPinModal()"
           class="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:bg-stoneBg transition whitespace-nowrap"
         >
@@ -161,7 +171,7 @@
       <!-- Incoming Tickets -->
       <div class="bg-surface rounded-3xl border border-line p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-ink">Incoming Tickets</h2>
+          <h2 id="tickets-heading" class="text-sm font-bold text-ink">Incoming Tickets</h2>
           <span id="ticket-count" class="px-2.5 py-0.5 rounded-full bg-sageSoft text-sage text-[11px] font-bold">0</span>
         </div>
         <div id="ticket-list" class="space-y-3"></div>
@@ -170,7 +180,7 @@
       <!-- Menu Availability -->
       <div class="bg-surface rounded-3xl border border-line p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-ink">Menu Availability</h2>
+          <h2 id="menu-heading" class="text-sm font-bold text-ink">Menu Availability</h2>
           <span id="menu-count" class="px-2.5 py-0.5 rounded-full bg-sageSoft text-sage text-[11px] font-bold">0</span>
         </div>
         <div id="menu-list" class="space-y-2.5"></div>
@@ -324,6 +334,7 @@
 
   <!-- ==================== APP LOGIC ==================== -->
   <script>
+    let lang = 'en';
     let sb = null;
     let isDemo = false;
     let restaurants = [];
@@ -334,9 +345,20 @@
     let currentStaffPin = '1234';
     const DEMO_OWNER_PW = 'owner123';
 
-    function openOwnerModal() {
-      document.getElementById('owner-modal').classList.remove('hidden');
-      renderOwnerMenuPrices();
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      const z = lang === 'zh';
+      document.getElementById('lang-btn').textContent = z ? 'EN' : '中文';
+      document.getElementById('header-subtitle').textContent = z ? '厨房控制台' : 'Kitchen Console';
+      document.getElementById('owner-btn').textContent = z ? '店主' : 'Owner';
+      document.getElementById('invite-btn').textContent = z ? '邀请食客' : 'Invite Diner';
+      document.getElementById('pin-btn').textContent = z ? '员工密码' : 'Staff PIN';
+      document.getElementById('demo-mode-btn').textContent = z ? '演示模式' : 'Demo Mode';
+      document.getElementById('tickets-heading').textContent = z ? '待处理出餐单' : 'Incoming Tickets';
+      document.getElementById('menu-heading').textContent = z ? '菜品供应状态' : 'Menu Availability';
+      const pill = document.getElementById('live-status-pill');
+      if (pill && pill.textContent.trim() === 'Not connected') pill.textContent = '未连接';
+      else if (pill && pill.textContent.trim() === '未连接') pill.textContent = 'Not connected';
     }
 
     function closeOwnerModal() {
@@ -730,6 +752,35 @@
                 t.status !== 'completed'
                   ? `
                     <div class="grid grid-cols-2 gap-2">
+                      <button
+                        onclick="printTicket('${t.id}')"
+                        class="py-2 rounded-xl bg-surface border border-line text-ink text-xs font-semibold hover:bg-stoneBg transition"
+                      >
+                        🖨 Print Ticket
+                      </button>
+                      <button
+                        onclick="advanceTicket('${t.id}', '${nextStatus[t.status]}')"
+                        class="py-2 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition"
+                      >
+                        ${btnLabel[t.status]} →
+                      </button>
+                    </div>
+                  `
+                  : `
+                    <button
+                      onclick="printTicket('${t.id}')"
+                      class="w-full py-2 rounded-xl bg-surface border border-line text-inkMuted text-xs font-semibold hover:bg-stoneBg transition"
+                    >
+                      🖨 Reprint Ticket
+                    </button>
+                  `
+              }
+            </div>
+          `
+        )
+        .join('');
+    }
+
     async function advanceTicket(ticketId, status) {
       const t = tickets.find((x) => x.id === ticketId);
       if (!t) return;

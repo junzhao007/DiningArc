@@ -57,17 +57,26 @@
         </div>
         <div>
           <h1 class="text-sm font-bold leading-tight">DiningArc™ <span class="text-sage font-semibold">· DasS</span></h1>
-          <p class="text-[11px] text-inkMuted">Tastier x Healthier · Solo Diner</p>
+          <p id="header-subtitle" class="text-[11px] text-inkMuted">Diner as Solo</p>
         </div>
       </div>
 
-      <button
-        onclick="toggleCartDrawer()"
-        class="px-3.5 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
-      >
-        <span>My Order</span>
-        <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">0</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          id="lang-btn"
+          onclick="toggleLang()"
+          class="px-2.5 py-1.5 rounded-xl bg-surface border border-line text-[11px] font-semibold text-ink hover:bg-stoneBg transition"
+        >
+          中文
+        </button>
+        <button
+          onclick="toggleCartDrawer()"
+          class="px-3.5 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
+        >
+          <span id="cart-btn-label">My Order</span>
+          <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -216,20 +225,24 @@
 
   <!-- ==================== APP LOGIC ==================== -->
   <script>
+    let lang = 'en';
     let sb = null;
     let allRestaurants = [];
     let selectedRegion = 'All';
     let cart = [];
 
-    function showToast(message, type = 'info') {
-      const el = document.getElementById('toast');
-      el.textContent = message;
-      el.classList.remove('hidden', 'bg-sageSoft', 'text-sage', 'border-sage/20', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-surface', 'text-ink', 'border-line');
-      if (type === 'success') el.classList.add('bg-sageSoft', 'text-sage', 'border-sage/20');
-      else if (type === 'error') el.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
-      else el.classList.add('bg-surface', 'text-ink', 'border-line');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      const z = lang === 'zh';
+      document.getElementById('lang-btn').textContent = z ? 'EN' : '中文';
+      document.getElementById('header-subtitle').textContent = z ? '单人食客' : 'Diner as Solo';
+      document.getElementById('cart-btn-label').textContent = z ? '我的订单' : 'My Order';
+      document.getElementById('search-input').placeholder = z
+        ? '搜索本地厨房、菜品或社区...'
+        : 'Search local kitchens, dishes, or neighborhood...';
+      document.getElementById('solo-note').placeholder = z
+        ? '少油、不辣、酱料分装...'
+        : 'Less oil, no spicy, sauce on side...';
     }
 
     async function connectAndLoad() {
