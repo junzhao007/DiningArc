@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiningArc™ · Good for both of us. (Diner → FSP)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            stoneBg: '#F6F4EF', surface: '#FFFFFF', line: '#E6E1D6',
+            ink: '#1F2421', inkMuted: '#636A65', sage: '#1F4D3F', sageSoft: '#EAF2EE',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; padding: 0 !important; }
+      main { box-shadow: none !important; border: 1px solid #D1D5DB !important; }
+    }
+  </style>
+</head>
+<body class="bg-stoneBg text-ink font-sans antialiased min-h-screen flex items-center justify-center p-4">
+  <main class="bg-surface w-full max-w-md rounded-3xl border border-line shadow-sm overflow-hidden">
+    <div class="bg-ink text-white p-6 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="unionGrad3" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#10B981" />
+                  <stop offset="50%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#F97316" />
+                </linearGradient>
+              </defs>
+              <path d="M6 5.5V12.5C6 15.8137 8.68629 18.5 12 18.5C15.3137 18.5 18 15.8137 18 12.5V5.5" stroke="url(#unionGrad3)" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <span id="brand" class="text-sm font-extrabold tracking-tight">DiningArc</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider">Diner → FSP</span>
+        </div>
+        <button id="lang-btn" onclick="toggleLang()" class="no-print px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold hover:bg-white/25 transition">中文</button>
+      </div>
+      <h1 id="title" class="text-2xl font-extrabold leading-tight">Good for both of us.</h1>
+      <p id="subtitle" class="text-xs text-white/80">It helps us stay connected as a trusted pair.</p>
+    </div>
+
+    <div class="p-6 space-y-4">
+      <div class="space-y-2.5 text-xs text-ink">
+        <div class="p-3.5 rounded-2xl bg-sageSoft/70 border border-sage/15 space-y-1">
+          <p id="b1-label" class="text-[10px] font-bold uppercase tracking-wider text-sage">For Us</p>
+          <p id="b1-text" class="leading-relaxed">Fits our taste &amp; health · Quick repeat order · <strong>0% menu markup</strong></p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-stoneBg border border-line space-y-1">
+          <p id="b2-label" class="text-[10px] font-bold uppercase tracking-wider text-inkMuted">For Your Kitchen</p>
+          <p id="b2-text" class="leading-relaxed">Know our needs upfront · Clean tickets · Trusted regulars</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-stoneBg border border-line flex items-center gap-4">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fdiningarc.vercel.app%3Frole%3Dfsp%26invite%3Ddiner"
+          onerror="this.src='https://placehold.co/112x112/EAF2EE/1F4D3F?text=FSP+QR'"
+          alt="Diner invites FSP QR"
+          class="w-24 h-24 rounded-xl border border-line bg-white p-1.5 shrink-0"
+        />
+        <div class="space-y-1">
+          <p id="qr-title" class="text-xs font-bold text-ink">Scan to Start Free</p>
+          <p id="qr-desc" class="text-[11px] text-inkMuted leading-snug">Opens the DiningArc™ FSP Kitchen Console right in your browser.</p>
+          <p class="text-[10px] font-mono text-sage break-all">diningarc.vercel.app</p>
+        </div>
+      </div>
+
+      <div class="no-print grid grid-cols-2 gap-2.5">
+        <button onclick="window.print()" class="py-2.5 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition">Print Card</button>
+        <button onclick="copyLink()" class="py-2.5 rounded-xl bg-stoneBg border border-line text-ink text-xs font-semibold hover:bg-line/50 transition">Copy Link</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let lang = 'en';
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      const z = lang === 'zh';
+      document.getElementById('lang-btn').textContent = z ? 'EN' : '中文';
+      document.getElementById('brand').textContent = z ? '品康桥' : 'DiningArc';
+      document.getElementById('title').textContent = z ? '我们共赢' : 'Good for both of us.';
+      document.getElementById('subtitle').textContent = z ? '帮助我们成为健康美食的伙伴。' : 'It helps us stay connected as a trusted pair.';
+      document.getElementById('b1-label').textContent = z ? '对我们食客' : 'For Us';
+      document.getElementById('b1-text').innerHTML = z ? '合口味也健康 · 一键复购 · <strong>菜单 0% 加价</strong>' : 'Fits our taste &amp; health · Quick repeat order · <strong>0% menu markup</strong>';
+      document.getElementById('b2-label').textContent = z ? '对您的厨房' : 'For Your Kitchen';
+      document.getElementById('b2-text').textContent = z ? '提前了解需求 · 清晰出餐单 · 稳定熟客' : 'Know our needs upfront · Clean tickets · Trusted regulars';
+      document.getElementById('qr-title').textContent = z ? '扫码免费开启' : 'Scan to Start Free';
+      document.getElementById('qr-desc').textContent = z ? '直接在浏览器打开 DiningArc™ 厨房控制台。' : 'Opens the DiningArc™ FSP Kitchen Console right in your browser.';
+    }
+    function copyLink() {
+      const ta = document.createElement('textarea');
+      ta.value = 'https://diningarc.vercel.app?role=fsp&invite=diner';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>

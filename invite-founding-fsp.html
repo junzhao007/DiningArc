@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiningArc™ · Founding Partner Kitchen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            stoneBg: '#F6F4EF', surface: '#FFFFFF', line: '#E6E1D6',
+            ink: '#1F2421', inkMuted: '#636A65', sage: '#1F4D3F',
+            sageSoft: '#EAF2EE', amberSoft: '#FEF3C7', amberInk: '#92400E',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; padding: 0 !important; }
+      main { box-shadow: none !important; border: 1px solid #D1D5DB !important; }
+    }
+  </style>
+</head>
+<body class="bg-stoneBg text-ink font-sans antialiased min-h-screen flex items-center justify-center p-4">
+  <main class="bg-surface w-full max-w-md rounded-3xl border border-line shadow-sm p-6 space-y-5">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-stoneBg border border-line flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="unionGrad1" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="50%" stop-color="#3B82F6" />
+                <stop offset="100%" stop-color="#F97316" />
+              </linearGradient>
+            </defs>
+            <path d="M6 5.5V12.5C6 15.8137 8.68629 18.5 12 18.5C15.3137 18.5 18 15.8137 18 12.5V5.5" stroke="url(#unionGrad1)" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="brand" class="text-base font-extrabold text-ink leading-tight">DiningArc</h1>
+          <p id="tagline" class="text-[11px] text-inkMuted">Tastier x Healthier</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="lang-btn" onclick="toggleLang()" class="no-print px-2.5 py-1 rounded-full bg-stoneBg border border-line text-[11px] font-semibold hover:bg-line/50 transition">中文</button>
+        <span class="px-2.5 py-1 rounded-full bg-amberSoft text-amberInk text-[10px] font-bold uppercase tracking-wider">Founder FSP</span>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <h2 id="title" class="text-2xl font-extrabold text-ink leading-tight">Scan to Join as a Founding Partner Kitchen</h2>
+      <p id="desc" class="text-xs text-inkMuted leading-relaxed">DiningArc is a smart AI-native App which bridges local diners and your kitchen. As a Founding Partner, you get:</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="p-3 rounded-2xl bg-sageSoft/70 border border-sage/15">
+        <p class="text-base font-extrabold text-sage">0%</p>
+        <p id="p1" class="text-[10px] font-medium text-inkMuted mt-0.5">Commission</p>
+      </div>
+      <div class="p-3 rounded-2xl bg-stoneBg border border-line">
+        <p class="text-base font-extrabold text-ink">1-Tap</p>
+        <p id="p2" class="text-[10px] font-medium text-inkMuted mt-0.5">Printer Done</p>
+      </div>
+      <div class="p-3 rounded-2xl bg-stoneBg border border-line">
+        <p class="text-base font-extrabold text-ink">100%</p>
+        <p id="p3" class="text-[10px] font-medium text-inkMuted mt-0.5">Own Regulars</p>
+      </div>
+    </div>
+
+    <div class="p-5 rounded-3xl bg-stoneBg border border-line flex flex-col items-center justify-center gap-3">
+      <img
+        src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https%3A%2F%2Fdiningarc.com%2Ffounder-claim%3Fcity%3Dsaratoga"
+        onerror="this.src='https://placehold.co/160x160/EAF2EE/1F4D3F?text=Founder+FSP+QR'"
+        alt="Founding Partner FSP QR"
+        class="w-40 h-40 rounded-2xl border border-line bg-white p-2 shadow-sm"
+      />
+      <p class="text-[11px] font-mono text-inkMuted text-center break-all">diningarc.com/founder-claim?city=saratoga</p>
+    </div>
+
+    <div class="no-print grid grid-cols-2 gap-2.5">
+      <button onclick="window.print()" class="py-2.5 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition">Print Card</button>
+      <button onclick="copyLink()" class="py-2.5 rounded-xl bg-surface border border-line text-ink text-xs font-semibold hover:bg-stoneBg transition">Copy Link</button>
+    </div>
+
+    <p id="footer" class="text-[10px] text-inkMuted text-center leading-relaxed pt-1 border-t border-line/70">
+      Keep your existing POS &amp; Uber Eats untouched. Same pickup shelf on Day 1.<br />
+      <span class="opacity-80">DiningArc · A Sunflux Inc. Product · Saratoga, CA</span>
+    </p>
+  </main>
+
+  <script>
+    let lang = 'en';
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      const z = lang === 'zh';
+      document.getElementById('lang-btn').textContent = z ? 'EN' : '中文';
+      document.getElementById('brand').textContent = z ? '品康桥' : 'DiningArc';
+      document.getElementById('tagline').textContent = z ? '更美味 · 更健康' : 'Tastier x Healthier';
+      document.getElementById('title').textContent = z ? '扫码加入：创始合作伙伴厨房' : 'Scan to Join as a Founding Partner Kitchen';
+      document.getElementById('desc').textContent = z ? '品康桥是一款智能 AI 原生应用，连接本地食客与您的厨房。作为创始合作伙伴，您将享有：' : 'DiningArc is a smart AI-native App which bridges local diners and your kitchen. As a Founding Partner, you get:';
+      document.getElementById('p1').textContent = z ? '0% 佣金' : 'Commission';
+      document.getElementById('p2').textContent = z ? '一键打单' : 'Printer Done';
+      document.getElementById('p3').textContent = z ? '熟客归您' : 'Own Regulars';
+      document.getElementById('footer').innerHTML = z
+        ? '保留现有 POS 与外卖平台，第一天无需改变出餐流程。<br /><span class="opacity-80">品康桥 · Sunflux Inc. · Saratoga, CA</span>'
+        : 'Keep your existing POS &amp; Uber Eats untouched. Same pickup shelf on Day 1.<br /><span class="opacity-80">DiningArc · A Sunflux Inc. Product · Saratoga, CA</span>';
+    }
+    function copyLink() {
+      const ta = document.createElement('textarea');
+      ta.value = 'https://diningarc.com/founder-claim?city=saratoga';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>

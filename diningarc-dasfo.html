@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiningArc™ · 品桥 — DasFo (Diner as Family Organizer)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            stoneBg: '#F6F4EF',
+            surface: '#FFFFFF',
+            line: '#E6E1D6',
+            ink: '#1F2421',
+            inkMuted: '#636A65',
+            sage: '#1F4D3F',
+            sageSoft: '#EAF2EE',
+            amberSoft: '#FEF3C7',
+            amberInk: '#92400E',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-stoneBg text-ink font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-stoneBg/90 backdrop-blur-md border-b border-line">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="unionGradDasfo" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="50%" stop-color="#3B82F6" />
+                <stop offset="100%" stop-color="#F97316" />
+              </linearGradient>
+            </defs>
+            <path d="M6 5.5V12.5C6 15.8137 8.68629 18.5 12 18.5C15.3137 18.5 18 15.8137 18 12.5V5.5" stroke="url(#unionGradDasfo)" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight">
+            DiningArc™ <span class="text-sage font-semibold">· DasFo</span>
+          </h1>
+          <p id="header-subtitle" class="text-[11px] text-inkMuted">Diner as Family Organizer</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Release Wave Preview Switcher (controls FEATURE_FLAGS live) -->
+        <select
+          id="wave-switcher"
+          onchange="applyWave(this.value)"
+          class="hidden sm:block px-2.5 py-1.5 rounded-xl bg-surface border border-line text-[11px] font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+          title="Preview controlled rollout waves"
+        >
+          <option value="wave3" selected>Wave 3 · Full Sandbox</option>
+          <option value="wave2">Wave 2 · DasFo + Split</option>
+          <option value="wave1">Wave 1 · Solo Diner (DasS)</option>
+        </select>
+
+        <button
+          id="cart-header-btn"
+          onclick="toggleCartDrawer()"
+          class="px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
+        >
+          <span>Family Order</span>
+          <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- INLINE TOAST -->
+    <div id="toast" class="hidden p-3 rounded-2xl border text-xs font-medium"></div>
+
+    <!-- ==================== GROUP SESSION BANNER ==================== -->
+    <section id="dasfo-session-banner" class="bg-surface rounded-3xl border border-line shadow-sm p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold uppercase tracking-wider">
+            DasFo · Family Organizer
+          </span>
+          <h2 class="text-lg font-bold mt-1.5">Order for Your Family Members (DasFm)</h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-inkMuted">
+          <span class="w-2 h-2 rounded-full bg-sage inline-block"></span>
+          <span id="connection-pill">Not connected to Supabase yet</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-inkMuted mb-1">Family / Meal Name</label>
+          <input
+            id="group-name"
+            type="text"
+            value="Sunday Family Dinner"
+            class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-inkMuted mb-1">Target Time</label>
+          <input
+            id="group-time"
+            type="text"
+            value="6:15 PM"
+            class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-inkMuted mb-1">Shared Notes</label>
+          <input
+            id="group-notes"
+            type="text"
+            placeholder="Low sodium, sauce on side..."
+            class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+        </div>
+      </div>
+
+      <!-- DasFm & DasG: Family Members & Guests Roster -->
+      <div class="pt-3 border-t border-line/70 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-inkMuted">Family (DasFm) &amp; Guests (DasG)</p>
+            <span id="member-count-label" class="text-[11px] text-sage font-semibold">2 DasFm · 1 DasG</span>
+          </div>
+          <button
+            id="scan-qr-btn"
+            onclick="openQrScanModal()"
+            class="px-3 py-1 rounded-xl bg-ink text-white text-[11px] font-semibold hover:opacity-90 transition flex items-center gap-1.5 shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7V5a2 2 0 012-2h2M16 3h2a2 2 0 012 2v2M20 17v2a2 2 0 01-2 2h-2M8 21H6a2 2 0 01-2-2v-2M7 12h10" />
+            </svg>
+            <span>Scan Fm QR</span>
+          </button>
+        </div>
+        <div id="member-chips" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select
+            id="new-member-role"
+            class="px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+          >
+            <option value="DasFm">DasFm (Family)</option>
+            <option value="DasG">DasG (Guest)</option>
+          </select>
+          <input
+            id="new-member-name"
+            type="text"
+            placeholder="Name (e.g., Mom, Auntie, Alex)"
+            class="flex-1 px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+          <input
+            id="new-member-note"
+            type="text"
+            placeholder="Dietary pref (e.g., Low sodium, No nuts)"
+            class="flex-1 px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+          <button
+            onclick="addFamilyMember()"
+            class="px-4 py-2 rounded-xl bg-sageSoft text-sage text-xs font-semibold hover:opacity-90 transition whitespace-nowrap"
+          >
+            + Add Diner
+          </button>
+        </div>
+        <label id="health-vault-optin" class="inline-flex items-center gap-2 text-[11px] text-inkMuted cursor-pointer select-none pt-0.5">
+          <input
+            id="new-member-save-health"
+            type="checkbox"
+            checked
+            class="rounded border-line text-sage focus:ring-sage/30"
+          />
+          <span>Opt-in: Save health &amp; dietary profile to Fo's household vault (for <strong>DasFm</strong>)</span>
+        </label>
+      </div>
+
+      <!-- Wave 2: Amazon-style Order History & 1-Tap Repeat -->
+      <div id="order-history-section" class="pt-3 border-t border-line/70 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-inkMuted">Order History · Buy It Again</p>
+          <span class="text-[10px] text-sage font-semibold">Wave 2 · 1-Tap Repeat</span>
+        </div>
+        <div id="order-history-list" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SUPABASE CONNECTION BAR ==================== -->
+    <section id="connect-bar" class="bg-surface rounded-3xl border border-line p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+      <div class="flex-1">
+        <label class="block text-[11px] font-semibold text-inkMuted mb-1">Supabase Project URL</label>
+        <input
+          id="sb-url"
+          type="url"
+          value="https://wavxonxwekrpckxbpstv.supabase.co"
+          class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+        />
+      </div>
+      <div class="flex-1">
+        <label class="block text-[11px] font-semibold text-inkMuted mb-1">Publishable / Anon Public Key</label>
+        <input
+          id="sb-key"
+          type="password"
+          placeholder="sb_publishable_..."
+          class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+        />
+      </div>
+      <button
+        onclick="connectAndLoad()"
+        class="px-5 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition whitespace-nowrap"
+      >
+        Load Live Kitchens
+      </button>
+    </section>
+
+    <!-- ==================== SEARCH & REGION FILTERS ==================== -->
+    <section id="browse-section" class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="relative flex-1">
+          <input
+            id="search-input"
+            type="text"
+            oninput="renderRestaurants()"
+            placeholder="Search family-style, trays, restaurants, or region..."
+            class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-surface border border-line text-sm focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+          <svg class="w-4 h-4 text-inkMuted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="region-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Restaurant Cards Grid -->
+      <div id="restaurant-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div class="col-span-full text-center py-12 bg-surface rounded-3xl border border-line">
+          <p class="text-sm font-semibold text-ink">Ready to load your 35 live kitchens</p>
+          <p class="text-xs text-inkMuted mt-1">Paste your <code class="font-mono">sb_publishable_...</code> key above and click <strong>Load Live Kitchens</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MENU MODAL ==================== -->
+  <div id="menu-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-line shadow-xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-line flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-region" class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold uppercase tracking-wider"></span>
+          <h3 id="modal-name" class="text-lg font-bold mt-1.5 leading-snug"></h3>
+          <p id="modal-chef" class="text-xs text-inkMuted"></p>
+        </div>
+        <button
+          onclick="closeMenuModal()"
+          class="w-8 h-8 rounded-full bg-stoneBg text-ink flex items-center justify-center text-sm font-bold hover:bg-line transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="modal-menu-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div class="p-4 border-t border-line bg-stoneBg/60 flex items-center justify-between text-[11px] text-inkMuted">
+        <span id="modal-packaging"></span>
+        <button
+          onclick="closeMenuModal()"
+          class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GROUP ORDER CART DRAWER ==================== -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm">
+    <div class="bg-surface w-full max-w-md h-full shadow-2xl border-l border-line flex flex-col">
+      <div class="p-5 border-b border-line flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Family Order Sheet (DasFo)</h3>
+          <p id="cart-subtitle" class="text-xs text-inkMuted">Organized by Family Member (DasFm)</p>
+        </div>
+        <button
+          onclick="toggleCartDrawer()"
+          class="w-8 h-8 rounded-full bg-stoneBg text-ink flex items-center justify-center text-sm font-bold hover:bg-line transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Cart Items -->
+      <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <!-- US Split Calculator & Actions (BKM: Zero-Compliance Phase 1) -->
+      <div class="p-5 border-t border-line bg-stoneBg/60 space-y-3">
+        <!-- Split Mode Toggle -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-inkMuted">Split Mode</span>
+          <div class="inline-flex rounded-xl bg-surface border border-line p-0.5 text-[11px] font-semibold">
+            <button
+              id="split-btn-person"
+              onclick="setSplitMode('person')"
+              class="px-2.5 py-1 rounded-lg bg-sage text-white transition"
+            >
+              By Person
+            </button>
+            <button
+              id="split-btn-equal"
+              onclick="setSplitMode('equal')"
+              class="px-2.5 py-1 rounded-lg text-inkMuted hover:text-ink transition"
+            >
+              Equal
+            </button>
+          </div>
+        </div>
+
+        <!-- Per-Person Breakdown Preview -->
+        <div id="split-breakdown" class="p-3 rounded-2xl bg-surface border border-line space-y-1.5 text-xs max-h-32 overflow-y-auto"></div>
+
+        <!-- Totals -->
+        <div class="flex items-center justify-between text-xs pt-1">
+          <span class="text-inkMuted">Diners (<span id="cart-headcount">3</span>) · Est. Avg</span>
+          <span id="cart-per-person" class="font-semibold text-ink">$0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-sm font-bold">
+          <span>Est. Group Total</span>
+          <span id="cart-total" class="text-sage">$0.00</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button
+            onclick="copyOrderSummary()"
+            class="py-2.5 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition"
+          >
+            Copy Kitchen Order
+          </button>
+          <button
+            onclick="copySplitRequest()"
+            class="py-2.5 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition"
+          >
+            Copy Split (Venmo/Zelle)
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="save-history-btn"
+            onclick="saveCurrentOrderToHistory()"
+            class="py-2 rounded-xl bg-sageSoft text-sage text-[11px] font-semibold hover:opacity-90 transition"
+          >
+            ★ Save to History
+          </button>
+          <button
+            onclick="clearCart()"
+            class="py-2 rounded-xl bg-surface border border-line text-[11px] font-semibold text-inkMuted hover:text-ink transition"
+          >
+            Clear Family Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCAN FM QR MODAL ==================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div class="bg-surface w-full max-w-sm rounded-3xl border border-line shadow-xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold uppercase tracking-wider">DasFo Scanner</span>
+          <h3 class="text-base font-bold mt-1">Scan Family Member QR</h3>
+        </div>
+        <button onclick="closeQrScanModal()" class="w-8 h-8 rounded-full bg-stoneBg text-ink flex items-center justify-center text-sm font-bold hover:bg-line transition">✕</button>
+      </div>
+      <div class="h-36 rounded-2xl bg-stoneBg border-2 border-dashed border-sage/40 flex flex-col items-center justify-center text-center p-4">
+        <p class="text-xs font-semibold text-ink">Point camera at DasFm QR code</p>
+        <p class="text-[11px] text-inkMuted mt-1">Saved on phone, card, or fridge magnet</p>
+      </div>
+      <label class="inline-flex items-center gap-2 text-[11px] text-inkMuted cursor-pointer select-none">
+        <input id="qr-save-health" type="checkbox" checked class="rounded border-line text-sage focus:ring-sage/30" />
+        <span>Consent: Save health &amp; dietary profile to Fo's vault</span>
+      </label>
+      <button
+        onclick="simulateQrScan('GrandMa', 'DasFm', 'Soft texture, low sodium, no spicy')"
+        class="w-full py-2.5 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition"
+      >
+        Simulate Scan: GrandMa (DasFm)
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== APP LOGIC ==================== -->
+  <script>
+    // ==================== CONTROLLED ROLLOUT FEATURE FLAGS ====================
+    // Flip these booleans to release a clean subset without deleting tested code.
+    const FEATURE_FLAGS = {
+      ENABLE_DASFO: true,            // Wave 2+: Family Organizer banner, roster & order drawer
+      ENABLE_SPLIT_US: true,         // Wave 2+: Venmo/Zelle split calculator
+      ENABLE_ORDER_HISTORY: true,    // Wave 2+: Amazon-style Order History & 1-Tap Repeat
+      ENABLE_QR_SCAN: true,          // Wave 3: Scan Fm QR button & modal
+      ENABLE_HEALTH_VAULT: true,     // Wave 3: Opt-in health profile consent checkbox
+      ENABLE_DIETARY_WARNINGS: true, // Wave 3: Live dietary conflict warning badges
+      ENABLE_QUICK_PILLS: true,      // Wave 3: 1-tap quick-assign diner pills in menu modal
+    };
+
+    function applyWave(wave) {
+      if (wave === 'wave1') {
+        FEATURE_FLAGS.ENABLE_DASFO = false;
+        FEATURE_FLAGS.ENABLE_SPLIT_US = false;
+        FEATURE_FLAGS.ENABLE_ORDER_HISTORY = false;
+        FEATURE_FLAGS.ENABLE_QR_SCAN = false;
+        FEATURE_FLAGS.ENABLE_HEALTH_VAULT = false;
+        FEATURE_FLAGS.ENABLE_DIETARY_WARNINGS = false;
+        FEATURE_FLAGS.ENABLE_QUICK_PILLS = false;
+        document.getElementById('header-subtitle').textContent = 'Wave 1 · Solo Diner (DasS)';
+      } else if (wave === 'wave2') {
+        FEATURE_FLAGS.ENABLE_DASFO = true;
+        FEATURE_FLAGS.ENABLE_SPLIT_US = true;
+        FEATURE_FLAGS.ENABLE_ORDER_HISTORY = true;
+        FEATURE_FLAGS.ENABLE_QR_SCAN = false;
+        FEATURE_FLAGS.ENABLE_HEALTH_VAULT = false;
+        FEATURE_FLAGS.ENABLE_DIETARY_WARNINGS = false;
+        FEATURE_FLAGS.ENABLE_QUICK_PILLS = false;
+        document.getElementById('header-subtitle').textContent = 'Wave 2 · DasFo + Split + Repeat';
+      } else {
+        FEATURE_FLAGS.ENABLE_DASFO = true;
+        FEATURE_FLAGS.ENABLE_SPLIT_US = true;
+        FEATURE_FLAGS.ENABLE_ORDER_HISTORY = true;
+        FEATURE_FLAGS.ENABLE_QR_SCAN = true;
+        FEATURE_FLAGS.ENABLE_HEALTH_VAULT = true;
+        FEATURE_FLAGS.ENABLE_DIETARY_WARNINGS = true;
+        FEATURE_FLAGS.ENABLE_QUICK_PILLS = true;
+        document.getElementById('header-subtitle').textContent = 'Wave 3 · Full Sandbox';
+      }
+      applyFeatureFlags();
+      renderOrderHistory();
+      renderCart();
+      showToast(`Previewing ${wave.toUpperCase()} feature set`, 'info');
+    }
+
+    function applyFeatureFlags() {
+      const toggle = (id, show) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !show);
+      };
+      toggle('dasfo-session-banner', FEATURE_FLAGS.ENABLE_DASFO);
+      toggle('cart-header-btn', FEATURE_FLAGS.ENABLE_DASFO);
+      toggle('order-history-section', FEATURE_FLAGS.ENABLE_ORDER_HISTORY);
+      toggle('save-history-btn', FEATURE_FLAGS.ENABLE_ORDER_HISTORY);
+      toggle('scan-qr-btn', FEATURE_FLAGS.ENABLE_QR_SCAN);
+      toggle('health-vault-optin', FEATURE_FLAGS.ENABLE_HEALTH_VAULT);
+    }
+
+    let sb = null;
+    let allRestaurants = [];
+    let selectedRegion = 'All';
+    let splitMode = 'person'; // 'person' or 'equal'
+    let familyMembers = [
+      { id: 'shared', name: 'Shared Table', role: 'Shared', note: 'Family style', healthSaved: false },
+      { id: 'm1', name: 'Jun (DasFo)', role: 'DasFm', note: 'Low sodium', healthSaved: true },
+      { id: 'm2', name: 'Ben', role: 'DasFm', note: 'High protein', healthSaved: true },
+      { id: 'g1', name: 'Guest (Example)', role: 'DasG', note: 'No shellfish', healthSaved: false },
+    ];
+    let groupCart = []; // { key, id, restaurantName, itemName, priceCents, qty, forMember, forRole, tags }
+
+    // Wave 2: Sample Amazon-style Family Order History blueprints
+    let orderHistory = [
+      {
+        id: 'hist_1',
+        mealName: 'Sunday Family Dinner',
+        dateLabel: 'Last Sun',
+        fspCount: 2,
+        totalCents: 7000,
+        items: [
+          { id: 'h1', restaurantName: 'Kitchen A (Main)', itemName: 'Shared Greens', priceCents: 1200, qty: 1, forMember: 'Shared Table', forRole: 'Shared', tags: ['low_sodium'] },
+          { id: 'h2', restaurantName: 'Kitchen A (Main)', itemName: 'Steamed Tofu Soup', priceCents: 1600, qty: 1, forMember: 'GrandMa', forRole: 'DasFm', tags: ['soft_texture', 'low_sodium'] },
+          { id: 'h3', restaurantName: 'Kitchen A (Main)', itemName: 'Grilled Chicken Bowl', priceCents: 2400, qty: 1, forMember: 'Ben', forRole: 'DasFm', tags: ['high_protein'] },
+          { id: 'h4', restaurantName: 'Kitchen B (Dumplings)', itemName: 'Spicy Pork Dumplings', priceCents: 1800, qty: 1, forMember: 'Guest (Example)', forRole: 'DasG', tags: ['spicy'] },
+        ],
+      },
+    ];
+
+    function showToast(message, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden', 'bg-sageSoft', 'text-sage', 'border-sage/20', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-surface', 'text-ink', 'border-line');
+      if (type === 'success') el.classList.add('bg-sageSoft', 'text-sage', 'border-sage/20');
+      else if (type === 'error') el.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      else el.classList.add('bg-surface', 'text-ink', 'border-line');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    async function connectAndLoad() {
+      const url = document.getElementById('sb-url').value.trim();
+      const key = document.getElementById('sb-key').value.trim();
+      if (!url || !key) return showToast('Enter both Supabase URL and Publishable Key.', 'error');
+      try {
+        sb = window.supabase.createClient(url, key);
+        const { data, error } = await sb
+          .from('restaurants')
+          .select('*')
+          .eq('is_live', true)
+          .order('region', { ascending: true })
+          .order('name', { ascending: true });
+        if (error) throw error;
+        allRestaurants = data || [];
+        document.getElementById('connection-pill').textContent = `${allRestaurants.length} live kitchens connected`;
+        renderRegionChips();
+        renderRestaurants();
+        showToast(`Loaded ${allRestaurants.length} live kitchens!`, 'success');
+      } catch (err) {
+        showToast(`Connection error: ${err.message}`, 'error');
+      }
+    }
+
+    function renderFamilyMembers() {
+      const container = document.getElementById('member-chips');
+      const fmCount = familyMembers.filter((m) => m.role === 'DasFm').length;
+      const gCount = familyMembers.filter((m) => m.role === 'DasG').length;
+      document.getElementById('member-count-label').textContent = `${fmCount} DasFm · ${gCount} DasG`;
+      container.innerHTML = familyMembers
+        .map((m) => {
+          const isGuest = m.role === 'DasG';
+          const chipClass = isGuest
+            ? 'bg-amberSoft text-amberInk border-amberInk/15'
+            : 'bg-sageSoft text-sage border-sage/15';
+          const roleTag = m.role !== 'Shared' ? `<span class="opacity-75 text-[10px] font-bold uppercase">${m.role}</span>` : '';
+          const savedTag = m.healthSaved
+            ? `<span class="px-1.5 py-0.5 rounded-full bg-white/70 text-sage text-[9px] font-bold" title="Health profile saved with consent">Saved</span>`
+            : '';
+          return `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${chipClass} text-[11px] font-semibold border">
+              ${roleTag}
+              <span>${m.name}</span>
+              ${m.note ? `<span class="text-inkMuted font-normal">· ${m.note}</span>` : ''}
+              ${savedTag}
+              ${m.id !== 'shared' ? `<button onclick="removeFamilyMember('${m.id}')" class="ml-0.5 text-inkMuted hover:text-red-600" title="Remove">×</button>` : ''}
+            </span>
+          `;
+        })
+        .join('');
+    }
+
+    function addFamilyMember() {
+      const roleEl = document.getElementById('new-member-role');
+      const nameEl = document.getElementById('new-member-name');
+      const noteEl = document.getElementById('new-member-note');
+      const saveHealthEl = document.getElementById('new-member-save-health');
+      const name = nameEl.value.trim();
+      const role = roleEl ? roleEl.value : 'DasFm';
+      const healthSaved = role === 'DasFm' && saveHealthEl ? saveHealthEl.checked : false;
+      if (!name) return showToast('Enter a name for the family member or guest.', 'error');
+      familyMembers.push({
+        id: (role === 'DasG' ? 'g_' : 'm_') + Date.now(),
+        name,
+        role,
+        note: noteEl.value.trim(),
+        healthSaved,
+      });
+      nameEl.value = '';
+      noteEl.value = '';
+      renderFamilyMembers();
+      renderCart();
+      showToast(
+        `Added ${name} (${role})${healthSaved ? ' · Health profile saved to Fo' : ''}`,
+        'success'
+      );
+    }
+
+    function removeFamilyMember(id) {
+      familyMembers = familyMembers.filter((m) => m.id !== id);
+      renderFamilyMembers();
+      renderCart();
+    }
+
+    function openQrScanModal() {
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrScanModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function simulateQrScan(name, role, note) {
+      if (familyMembers.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
+        closeQrScanModal();
+        showToast(`${name} is already on the ${role} roster!`, 'info');
+        return;
+      }
+      const saveHealthEl = document.getElementById('qr-save-health');
+      const healthSaved = role === 'DasFm' && saveHealthEl ? saveHealthEl.checked : false;
+      familyMembers.push({
+        id: 'qr_' + Date.now(),
+        name,
+        role,
+        note,
+        healthSaved,
+      });
+      renderFamilyMembers();
+      renderCart();
+      closeQrScanModal();
+      showToast(
+        `Scanned QR! Added ${name} (${role})${healthSaved ? ' · Health profile saved' : ''}`,
+        'success'
+      );
+    }
+
+    function renderRegionChips() {
+      const regions = ['All', ...new Set(allRestaurants.map((r) => r.region).filter(Boolean))];
+      const container = document.getElementById('region-filters');
+      container.innerHTML = regions
+        .map((region) => {
+          const active = region === selectedRegion;
+          return `
+            <button
+              onclick="selectRegion('${region}')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
+                active ? 'bg-sage text-white border-sage shadow-sm' : 'bg-surface text-inkMuted border-line hover:text-ink'
+              }"
+            >
+              ${region}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    renderFamilyMembers();
+    renderOrderHistory();
+    renderCart();
+    applyFeatureFlags();
+
+    // ==================== WAVE 2: ORDER HISTORY & 1-TAP REPEAT ====================
+    function renderOrderHistory() {
+      const el = document.getElementById('order-history-list');
+      if (!el) return;
+      if (orderHistory.length === 0) {
+        el.innerHTML = `<p class="text-[11px] text-inkMuted">No saved meals yet. Save an order from the Family Order drawer.</p>`;
+        return;
+      }
+      el.innerHTML = orderHistory
+        .map(
+          (h) => `
+            <div class="min-w-[235px] p-3 rounded-2xl bg-stoneBg border border-line flex flex-col justify-between gap-2 shrink-0">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-inkMuted">${h.dateLabel} · ${h.fspCount} FSP</span>
+                  <span class="text-xs font-bold text-sage">$${(h.totalCents / 100).toFixed(2)}</span>
+                </div>
+                <p class="text-xs font-bold text-ink mt-1 truncate">${h.mealName}</p>
+                <p class="text-[10px] text-inkMuted truncate">${h.items.length} dishes assigned</p>
+              </div>
+              <button
+                onclick="repeatOrder('${h.id}')"
+                class="w-full py-1.5 rounded-xl bg-sage text-white text-[11px] font-semibold hover:opacity-90 transition"
+              >
+                ↻ Repeat Order
+              </button>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    function repeatOrder(historyId) {
+      const blueprint = orderHistory.find((h) => h.id === historyId);
+      if (!blueprint) return;
+      groupCart = blueprint.items.map((item) => ({
+        ...item,
+        key: `${item.id}__${item.forMember}`,
+        tags: item.tags || [],
+      }));
+      document.getElementById('group-name').value = blueprint.mealName;
+      renderCart();
+      toggleCartDrawer();
+      showToast(`Repeated "${blueprint.mealName}" (${blueprint.items.length} dishes loaded)!`, 'success');
+    }
+
+    function saveCurrentOrderToHistory() {
+      if (groupCart.length === 0) {
+        return showToast('Add dishes to your Family Order before saving.', 'error');
+      }
+      const mealName = document.getElementById('group-name').value.trim() || 'Family Dinner';
+      const totalCents = groupCart.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
+      const fspCount = new Set(groupCart.map((i) => i.restaurantName)).size;
+      orderHistory.unshift({
+        id: 'hist_' + Date.now(),
+        mealName,
+        dateLabel: 'Saved Now',
+        fspCount,
+        totalCents,
+        items: groupCart.map((i) => ({ ...i })),
+      });
+      renderOrderHistory();
+      showToast(`Saved "${mealName}" to Order History!`, 'success');
+    }
+
+    // ==================== WAVE 3: DIETARY CONFLICT DETECTOR ====================
+    function getDietaryWarning(forMember, itemName, tags = []) {
+      if (!FEATURE_FLAGS.ENABLE_DIETARY_WARNINGS) return null;
+      const member = familyMembers.find((m) => m.name === forMember);
+      if (!member || !member.note) return null;
+
+      const note = member.note.toLowerCase();
+      const haystack = `${itemName} ${(tags || []).join(' ')}`.toLowerCase();
+
+      if (note.includes('no spicy') && (haystack.includes('spicy') || haystack.includes('chili') || haystack.includes('sichuan') || haystack.includes('mala'))) {
+        return `Conflict: ${forMember} prefers "no spicy"`;
+      }
+      if (note.includes('low sodium') && (haystack.includes('salted') || haystack.includes('soy') || haystack.includes('broth') || haystack.includes('high sodium'))) {
+        return `Watch sodium for ${forMember}`;
+      }
+      if (note.includes('no shellfish') && (haystack.includes('shrimp') || haystack.includes('crab') || haystack.includes('lobster') || haystack.includes('shellfish') || haystack.includes('prawn'))) {
+        return `Allergy alert: ${forMember} ("no shellfish")`;
+      }
+      if (note.includes('no nuts') && (haystack.includes('peanut') || haystack.includes('almond') || haystack.includes('walnut') || haystack.includes('cashew') || haystack.includes('nut'))) {
+        return `Allergy alert: ${forMember} ("no nuts")`;
+      }
+      return null;
+    }
+
+    function selectRegion(region) {
+      selectedRegion = region;
+      renderRegionChips();
+      renderRestaurants();
+    }
+
+    function renderRestaurants() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = allRestaurants.filter((r) => {
+        const matchesRegion = selectedRegion === 'All' || r.region === selectedRegion;
+        const styleText = (r.kitchen_capabilities?.style || '').replace(/_/g, ' ');
+        const matchesQuery =
+          !query ||
+          r.name.toLowerCase().includes(query) ||
+          (r.chef_name || '').toLowerCase().includes(query) ||
+          styleText.toLowerCase().includes(query) ||
+          (r.region || '').toLowerCase().includes(query);
+        return matchesRegion && matchesQuery;
+      });
+
+      const grid = document.getElementById('restaurant-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-inkMuted">No matching kitchens found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((r) => {
+          const isCalm = (r.kitchen_load || 'Calm').toLowerCase().includes('calm');
+          const styleLabel = (r.kitchen_capabilities?.style || 'kitchen').replace(/_/g, ' ');
+          const badgeClass = isCalm ? 'bg-sageSoft text-sage' : 'bg-amberSoft text-amberInk';
+          return `
+            <article
+              onclick="openMenuModal('${r.id}')"
+              class="bg-surface rounded-3xl border border-line p-4 shadow-sm hover:shadow-md hover:border-sage/40 transition cursor-pointer flex flex-col justify-between gap-3"
+            >
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-stoneBg text-inkMuted text-[10px] font-semibold uppercase tracking-wide">
+                    ${r.region || 'Bay Area'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
+                    ${r.kitchen_load || 'Calm'}
+                  </span>
+                </div>
+                <h3 class="text-base font-bold text-ink mt-2.5 leading-snug">${r.name}</h3>
+                <p class="text-xs text-inkMuted mt-0.5">${r.chef_name || 'Main Kitchen Line'}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-line/70">
+                <span class="text-[11px] text-inkMuted capitalize">${styleLabel}</span>
+                <span class="text-xs font-semibold text-sage">+ Add Items →</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    async function openMenuModal(restaurantId) {
+      const restaurant = allRestaurants.find((r) => r.id === restaurantId);
+      if (!restaurant) return;
+
+      document.getElementById('modal-region').textContent = restaurant.region || 'Bay Area';
+      document.getElementById('modal-name').textContent = restaurant.name;
+      document.getElementById('modal-chef').textContent = `${restaurant.chef_name || ''} · ${restaurant.kitchen_load || 'Calm'}`;
+      const pkg = restaurant.kitchen_capabilities?.packaging || [];
+      document.getElementById('modal-packaging').textContent = pkg.length
+        ? `Packaging: ${pkg.map((p) => p.replace(/_/g, ' ')).join(', ')}`
+        : 'Group-safe packaging';
+
+      const listEl = document.getElementById('modal-menu-list');
+      listEl.innerHTML = `<p class="text-xs text-inkMuted text-center py-6">Loading menu items...</p>`;
+      document.getElementById('menu-modal').classList.remove('hidden');
+
+      try {
+        const { data, error } = await sb
+          .from('menu_items')
+          .select('*')
+          .eq('restaurant_id', restaurantId)
+          .eq('is_active', true);
+
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-inkMuted text-center py-6">No active dishes listed for this kitchen yet.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = data
+          .map((item) => {
+            const price = item.price_cents ? `$${(item.price_cents / 100).toFixed(2)}` : '$0.00';
+            const tags = (item.dietary_tags || [])
+              .map((t) => `<span class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-medium">${t.replace(/_/g, ' ')}</span>`)
+              .join('');
+            const safeRest = restaurant.name.replace(/'/g, "\\'");
+            const safeItem = item.name.replace(/'/g, "\\'");
+            const safeTags = encodeURIComponent(JSON.stringify(item.dietary_tags || []));
+            const memberOptions = familyMembers
+              .map((m) => `<option value="${m.name}">${m.role !== 'Shared' ? `[${m.role}] ` : ''}${m.name}</option>`)
+              .join('');
+
+            const assignControls = FEATURE_FLAGS.ENABLE_QUICK_PILLS
+              ? `
+                <div class="pt-1.5 border-t border-line/60 space-y-1.5">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-inkMuted">Quick-Assign (1-Tap)</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${familyMembers
+                      .map((m) => {
+                        const safeM = m.name.replace(/'/g, "\\'");
+                        const isGuest = m.role === 'DasG';
+                        const pillCls = isGuest
+                          ? 'bg-amberSoft text-amberInk border-amberInk/20 hover:bg-amberInk hover:text-white'
+                          : 'bg-white text-sage border-sage/30 hover:bg-sage hover:text-white';
+                        return `
+                          <button
+                            onclick="addToGroupCart('${item.id}', '${safeRest}', '${safeItem}', ${item.price_cents || 0}, '${safeM}', '${safeTags}')"
+                            class="px-2.5 py-1 rounded-full border text-[11px] font-semibold transition ${pillCls}"
+                          >
+                            + ${m.name}
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+              `
+              : `
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-line/60">
+                  <select
+                    id="member-select-${item.id}"
+                    class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-line text-[11px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+                  >
+                    ${memberOptions}
+                  </select>
+                  <button
+                    onclick="addToGroupCart('${item.id}', '${safeRest}', '${safeItem}', ${item.price_cents || 0}, null, '${safeTags}')"
+                    class="px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition whitespace-nowrap"
+                  >
+                    + Assign &amp; Add
+                  </button>
+                </div>
+              `;
+
+            return `
+              <div class="p-3.5 rounded-2xl bg-stoneBg border border-line space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-semibold text-ink leading-snug">${item.name}</h4>
+                    <p class="text-xs text-inkMuted mt-0.5">${item.description || ''}</p>
+                  </div>
+                  <span class="text-sm font-bold text-sage whitespace-nowrap">${price}</span>
+                </div>
+                <div class="flex flex-wrap gap-1">${tags}</div>
+                ${assignControls}
+              </div>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        listEl.innerHTML = `<p class="text-xs text-red-600 py-4">Error loading menu: ${err.message}</p>`;
+      }
+    }
+
+    function addToGroupCart(id, restaurantName, itemName, priceCents, explicitMember = null, encodedTags = '') {
+      const sel = document.getElementById(`member-select-${id}`);
+      const forMember = explicitMember || (sel ? sel.value : 'Shared Table');
+      const memberObj = familyMembers.find((m) => m.name === forMember);
+      const forRole = memberObj ? memberObj.role : 'Shared';
+      let tags = [];
+      try {
+        tags = encodedTags ? JSON.parse(decodeURIComponent(encodedTags)) : [];
+      } catch (_) {
+        tags = [];
+      }
+      const key = `${id}__${forMember}`;
+      const existing = groupCart.find((i) => i.key === key);
+      if (existing) existing.qty += 1;
+      else groupCart.push({ key, id, restaurantName, itemName, priceCents, qty: 1, forMember, forRole, tags });
+      renderCart();
+      const warning = getDietaryWarning(forMember, itemName, tags);
+      if (warning) {
+        showToast(`⚠️ ${warning} — Added "${itemName}"`, 'error');
+      } else {
+        showToast(`Added "${itemName}" for ${forMember}${forRole !== 'Shared' ? ` (${forRole})` : ''}`, 'success');
+      }
+    }
+
+    function updateQty(key, delta) {
+      const item = groupCart.find((i) => i.key === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) groupCart = groupCart.filter((i) => i.key !== key);
+      renderCart();
+    }
+
+    function clearCart() {
+      groupCart = [];
+      renderCart();
+    }
+
+    function setSplitMode(mode) {
+      splitMode = mode;
+      const btnPerson = document.getElementById('split-btn-person');
+      const btnEqual = document.getElementById('split-btn-equal');
+      if (mode === 'person') {
+        btnPerson.className = 'px-2.5 py-1 rounded-lg bg-sage text-white transition';
+        btnEqual.className = 'px-2.5 py-1 rounded-lg text-inkMuted hover:text-ink transition';
+      } else {
+        btnEqual.className = 'px-2.5 py-1 rounded-lg bg-sage text-white transition';
+        btnPerson.className = 'px-2.5 py-1 rounded-lg text-inkMuted hover:text-ink transition';
+      }
+      renderCart();
+    }
+
+    // Compute per-person totals (Shared Table items split equally among non-shared diners)
+    function computeSplitShares() {
+      const diners = familyMembers.filter((m) => m.id !== 'shared');
+      const count = Math.max(1, diners.length);
+      const totalCents = groupCart.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
+
+      if (splitMode === 'equal') {
+        const share = totalCents / count;
+        return diners.map((d) => ({ name: d.name, role: d.role, cents: share }));
+      }
+
+      const map = {};
+      diners.forEach((d) => {
+        map[d.name] = { name: d.name, role: d.role, cents: 0 };
+      });
+      let sharedCents = 0;
+
+      groupCart.forEach((i) => {
+        const lineCents = i.priceCents * i.qty;
+        if (i.forMember === 'Shared Table' || !map[i.forMember]) {
+          sharedCents += lineCents;
+        } else {
+          map[i.forMember].cents += lineCents;
+        }
+      });
+
+      const sharedPerDiner = sharedCents / count;
+      return Object.values(map).map((entry) => ({
+        ...entry,
+        cents: entry.cents + sharedPerDiner,
+      }));
+    }
+
+    function renderCart() {
+      const count = groupCart.reduce((sum, i) => sum + i.qty, 0);
+      const totalCents = groupCart.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
+      const headcount = Math.max(1, familyMembers.filter((m) => m.id !== 'shared').length);
+
+      document.getElementById('cart-count-badge').textContent = count;
+      document.getElementById('cart-headcount').textContent = headcount;
+      document.getElementById('cart-total').textContent = `$${(totalCents / 100).toFixed(2)}`;
+      document.getElementById('cart-per-person').textContent = `$${(totalCents / 100 / headcount).toFixed(2)}`;
+
+      // Render Split Breakdown
+      const breakdownEl = document.getElementById('split-breakdown');
+      if (breakdownEl) {
+        const shares = computeSplitShares();
+        if (groupCart.length === 0) {
+          breakdownEl.innerHTML = `<p class="text-[11px] text-inkMuted text-center">Add dishes to see each person's share.</p>`;
+        } else {
+          breakdownEl.innerHTML = shares
+            .map(
+              (s) => `
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium text-ink truncate">
+                    ${s.name}
+                    <span class="text-[10px] text-inkMuted uppercase">(${s.role})</span>
+                  </span>
+                  <span class="font-bold text-sage">$${(s.cents / 100).toFixed(2)}</span>
+                </div>
+              `
+            )
+            .join('');
+        }
+      }
+
+      const container = document.getElementById('cart-items');
+      if (groupCart.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-xs text-inkMuted">Your family order sheet is empty. Tap any kitchen to assign dishes to DasFm.</div>`;
+        return;
+      }
+
+      // Group cart items by FSP (restaurantName) -> 1 FSP = 1 Ticket
+      const byFsp = {};
+      groupCart.forEach((i) => {
+        if (!byFsp[i.restaurantName]) byFsp[i.restaurantName] = [];
+        byFsp[i.restaurantName].push(i);
+      });
+
+      const fspNames = Object.keys(byFsp);
+      container.innerHTML = fspNames
+        .map((fspName, idx) => {
+          const items = byFsp[fspName];
+          const fspSubtotalCents = items.reduce((s, i) => s + i.priceCents * i.qty, 0);
+          const itemsHtml = items
+            .map((i) => {
+              const isGuest = i.forRole === 'DasG';
+              const badgeClass = isGuest ? 'bg-amberSoft text-amberInk' : 'bg-sageSoft text-sage';
+              const rolePrefix = i.forRole && i.forRole !== 'Shared' ? `${i.forRole} · ` : '';
+              const warning = getDietaryWarning(i.forMember, i.itemName, i.tags || []);
+              return `
+                <div class="p-3 rounded-2xl bg-stoneBg border ${warning ? 'border-amberInk/40' : 'border-line'} flex items-start justify-between gap-3">
+                  <div>
+                    <span class="inline-block px-2 py-0.5 rounded-full ${badgeClass} text-[10px] font-bold mb-1">For: ${rolePrefix}${i.forMember}</span>
+                    <h4 class="text-sm font-semibold text-ink leading-snug">${i.itemName}</h4>
+                    <p class="text-xs text-inkMuted mt-0.5">$${((i.priceCents * i.qty) / 100).toFixed(2)}</p>
+                    ${warning ? `<p class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amberSoft text-amberInk text-[10px] font-bold">⚠ ${warning}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="updateQty('${i.key}', -1)" class="w-7 h-7 rounded-lg bg-surface border border-line text-xs font-bold hover:bg-line">−</button>
+                    <span class="w-5 text-center text-xs font-bold">${i.qty}</span>
+                    <button onclick="updateQty('${i.key}', 1)" class="w-7 h-7 rounded-lg bg-surface border border-line text-xs font-bold hover:bg-line">+</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="p-3.5 rounded-3xl bg-surface border border-line shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-line/70">
+                <div>
+                  <span class="px-2 py-0.5 rounded-full bg-ink text-white text-[9px] font-bold uppercase tracking-wider">Ticket #${idx + 1} · FSP</span>
+                  <h4 class="text-sm font-bold text-ink mt-1">${fspName}</h4>
+                </div>
+                <span class="text-xs font-bold text-sage">$${(fspSubtotalCents / 100).toFixed(2)}</span>
+              </div>
+              <div class="space-y-2">${itemsHtml}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function copyOrderSummary() {
+      const name = document.getElementById('group-name').value.trim() || 'Family Order';
+      const time = document.getElementById('group-time').value.trim() || 'ASAP';
+      const fmCount = familyMembers.filter((m) => m.role === 'DasFm').length;
+      const gCount = familyMembers.filter((m) => m.role === 'DasG').length;
+      const size = Math.max(1, fmCount + gCount);
+      const notes = document.getElementById('group-notes').value.trim();
+      const totalCents = groupCart.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
+
+      // Group kitchen tickets by FSP
+      const byFsp = {};
+      groupCart.forEach((i) => {
+        if (!byFsp[i.restaurantName]) byFsp[i.restaurantName] = [];
+        byFsp[i.restaurantName].push(i);
+      });
+
+      const ticketLines = Object.entries(byFsp).flatMap(([fspName, items], idx) => {
+        const sub = items.reduce((s, i) => s + i.priceCents * i.qty, 0);
+        return [
+          `Ticket #${idx + 1} — ${fspName} ($${(sub / 100).toFixed(2)})`,
+          ...items.map((i) => {
+            const rolePrefix = i.forRole && i.forRole !== 'Shared' ? `${i.forRole}: ` : '';
+            return `  • [${rolePrefix}${i.forMember}] ${i.qty}x ${i.itemName} — $${((i.priceCents * i.qty) / 100).toFixed(2)}`;
+          }),
+        ];
+      });
+
+      const lines = [
+        `DiningArc™ DasFo — ${name}`,
+        `Target Time: ${time} · ${fmCount} DasFm · ${gCount} DasG`,
+        notes ? `Shared Notes: ${notes}` : null,
+        '---',
+        ...ticketLines,
+        '---',
+        `Est. Combined Total: $${(totalCents / 100).toFixed(2)} ($${(totalCents / 100 / size).toFixed(2)}/person)`,
+      ].filter(Boolean);
+
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('FSP-grouped kitchen tickets copied!', 'success');
+    }
+
+    // Copy ready-to-send Venmo / Zelle / iMessage split request
+    function copySplitRequest() {
+      if (groupCart.length === 0) {
+        return showToast('Add dishes to the family order first.', 'error');
+      }
+      const name = document.getElementById('group-name').value.trim() || 'Family Dinner';
+      const totalCents = groupCart.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
+      const shares = computeSplitShares();
+
+      const lines = [
+        `DiningArc™ Split — ${name} (${splitMode === 'equal' ? 'Equal Split' : 'By Person'})`,
+        `Total: $${(totalCents / 100).toFixed(2)}`,
+        '---',
+        ...shares.map((s) => `• ${s.name} (${s.role}): $${(s.cents / 100).toFixed(2)}`),
+        '---',
+        'Please send your share via Venmo / Zelle / Apple Cash. Thanks!',
+      ];
+
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Split request copied! Ready to paste into Venmo/Zelle/Text.', 'success');
+    }
+  </script>
+</body>
+</html>

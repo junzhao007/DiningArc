@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiningArc™ · 品桥 — FSP Kitchen Portal</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            stoneBg: '#F6F4EF',
+            surface: '#FFFFFF',
+            line: '#E6E1D6',
+            ink: '#1F2421',
+            inkMuted: '#636A65',
+            sage: '#1F4D3F',
+            sageSoft: '#EAF2EE',
+            amberSoft: '#FEF3C7',
+            amberInk: '#92400E',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-stoneBg text-ink font-sans antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-stoneBg/90 backdrop-blur-md border-b border-line">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-full bg-surface border border-line flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="unionGradFsp" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="50%" stop-color="#3B82F6" />
+                <stop offset="100%" stop-color="#F97316" />
+              </linearGradient>
+            </defs>
+            <path d="M6 5.5V12.5C6 15.8137 8.68629 18.5 12 18.5C15.3137 18.5 18 15.8137 18 12.5V5.5" stroke="url(#unionGradFsp)" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight">DiningArc™ <span class="text-sage font-semibold">· FSP</span></h1>
+          <p class="text-[11px] text-inkMuted">Kitchen Console</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 max-w-full">
+        <button
+          onclick="openOwnerModal()"
+          class="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:bg-stoneBg transition whitespace-nowrap"
+        >
+          Owner
+        </button>
+        <button
+          onclick="openInviteModal()"
+          class="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:bg-stoneBg transition whitespace-nowrap"
+        >
+          Invite Diner
+        </button>
+        <button
+          onclick="openPinModal()"
+          class="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-ink hover:bg-stoneBg transition whitespace-nowrap"
+        >
+          Staff PIN
+        </button>
+        <button
+          id="demo-mode-btn"
+          onclick="loadDemoMode()"
+          class="px-3 py-1.5 rounded-xl bg-sageSoft text-sage text-xs font-semibold hover:opacity-90 transition whitespace-nowrap"
+        >
+          Demo Mode
+        </button>
+        <span id="live-status-pill" class="px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] font-semibold text-inkMuted whitespace-nowrap">
+          Not connected
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- INLINE TOAST -->
+    <div id="toast" class="hidden p-3 rounded-2xl border text-xs font-medium"></div>
+
+    <!-- ==================== SUPABASE CONNECTION BAR ==================== -->
+    <section id="connect-bar" class="bg-surface rounded-3xl border border-line p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+      <div class="flex-1">
+        <label class="block text-[11px] font-semibold text-inkMuted mb-1">Supabase Project URL</label>
+        <input
+          id="sb-url"
+          type="url"
+          value="https://wavxonxwekrpckxbpstv.supabase.co"
+          class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+        />
+      </div>
+      <div class="flex-1">
+        <label class="block text-[11px] font-semibold text-inkMuted mb-1">Publishable / Anon Public Key</label>
+        <input
+          id="sb-key"
+          type="password"
+          placeholder="sb_publishable_..."
+          class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+        />
+      </div>
+      <button
+        onclick="connectAndLoadFsp()"
+        class="px-5 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition whitespace-nowrap"
+      >
+        Connect Kitchen
+      </button>
+    </section>
+
+    <!-- ==================== WELCOME STATE ==================== -->
+    <section id="welcome-state" class="bg-surface rounded-3xl border border-line p-8 text-center space-y-2">
+      <p class="text-sm font-bold text-ink">FSP Kitchen Console Ready</p>
+      <p class="text-xs text-inkMuted">
+        Connect to Supabase above or tap <strong>Demo Mode</strong> in the header to test kitchen load, incoming tickets, and menu toggles.
+      </p>
+    </section>
+
+    <!-- ==================== ACTIVE KITCHEN HEADER ==================== -->
+    <section id="kitchen-header" class="hidden bg-surface rounded-3xl border border-line p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-inkMuted mb-1">Active Kitchen</label>
+          <select
+            id="restaurant-select"
+            onchange="selectRestaurant(this.value)"
+            class="w-full sm:max-w-sm px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sage/30"
+          ></select>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-stoneBg p-1 rounded-2xl border border-line self-start sm:self-end">
+          <button id="load-calm" onclick="setKitchenLoad('Calm')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition">Calm</button>
+          <button id="load-busy" onclick="setKitchenLoad('Busy +15 min')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition">Busy +15m</button>
+          <button id="load-paused" onclick="setKitchenLoad('Paused')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition">Paused</button>
+        </div>
+      </div>
+
+      <div id="kitchen-meta" class="flex flex-wrap items-center gap-2 text-[11px] text-inkMuted"></div>
+    </section>
+
+    <!-- ==================== CONSOLE GRID: TICKETS + MENU ==================== -->
+    <section id="console-grid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Incoming Tickets -->
+      <div class="bg-surface rounded-3xl border border-line p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-ink">Incoming Tickets</h2>
+          <span id="ticket-count" class="px-2.5 py-0.5 rounded-full bg-sageSoft text-sage text-[11px] font-bold">0</span>
+        </div>
+        <div id="ticket-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Menu Availability -->
+      <div class="bg-surface rounded-3xl border border-line p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-ink">Menu Availability</h2>
+          <span id="menu-count" class="px-2.5 py-0.5 rounded-full bg-sageSoft text-sage text-[11px] font-bold">0</span>
+        </div>
+        <div id="menu-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 4-DIGIT STAFF PIN MODAL ==================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePinModal()">
+    <div class="bg-surface w-full max-w-xs rounded-3xl border border-line shadow-2xl p-5 space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold uppercase tracking-wider">Shift Lock</span>
+          <h3 class="text-base font-bold mt-1">Enter Staff PIN</h3>
+          <p class="text-[11px] text-inkMuted">Default demo PIN: <strong>1234</strong></p>
+        </div>
+        <button onclick="closePinModal()" class="w-8 h-8 rounded-full bg-stoneBg text-ink flex items-center justify-center text-sm font-bold hover:bg-line transition">✕</button>
+      </div>
+      <div id="pin-dots" class="flex items-center justify-center gap-3 py-2">
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-sage bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-sage bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-sage bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border-2 border-sage bg-transparent transition"></span>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="pressPin('1')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">1</button>
+        <button onclick="pressPin('2')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">2</button>
+        <button onclick="pressPin('3')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">3</button>
+        <button onclick="pressPin('4')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">4</button>
+        <button onclick="pressPin('5')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">5</button>
+        <button onclick="pressPin('6')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">6</button>
+        <button onclick="pressPin('7')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">7</button>
+        <button onclick="pressPin('8')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">8</button>
+        <button onclick="pressPin('9')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">9</button>
+        <button onclick="clearPin()" class="py-3 rounded-2xl bg-surface border border-line text-xs font-semibold text-inkMuted hover:text-ink transition">Clear</button>
+        <button onclick="pressPin('0')" class="py-3 rounded-2xl bg-stoneBg border border-line text-sm font-bold hover:bg-line/50 transition">0</button>
+        <button onclick="closePinModal()" class="py-3 rounded-2xl bg-surface border border-line text-xs font-semibold text-inkMuted hover:text-ink transition">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER / BACK OF THE HOUSE MODAL ==================== -->
+  <div id="owner-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeOwnerModal()">
+    <div class="bg-surface w-full max-w-sm rounded-3xl border border-line shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="bg-ink text-white p-5 flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider">Back of the House</span>
+          <h3 class="text-base font-bold mt-1">Owner Toolbox</h3>
+        </div>
+        <button onclick="closeOwnerModal()" class="w-8 h-8 rounded-full bg-white/15 text-white font-bold flex items-center justify-center hover:bg-white/25 transition">✕</button>
+      </div>
+
+      <!-- Password Gate -->
+      <div id="owner-auth-view" class="p-5 space-y-3">
+        <p class="text-xs text-inkMuted">Enter Owner Password to manage Staff PIN, menu prices, and kitchen settings.</p>
+        <input
+          id="owner-password-input"
+          type="password"
+          placeholder="Owner password (demo: owner123)"
+          class="w-full px-3 py-2.5 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+        />
+        <button
+          onclick="unlockOwnerToolbox()"
+          class="w-full py-2.5 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition"
+        >
+          Unlock Owner Toolbox
+        </button>
+      </div>
+
+      <!-- Unlocked Owner Controls -->
+      <div id="owner-controls-view" class="hidden p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <div class="space-y-2 p-3.5 rounded-2xl bg-stoneBg border border-line">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-inkMuted">Front Desk Staff PIN</label>
+          <div class="flex gap-2">
+            <input
+              id="owner-new-pin"
+              type="text"
+              maxlength="4"
+              inputmode="numeric"
+              placeholder="4 digits"
+              class="flex-1 px-3 py-2 rounded-xl bg-white border border-line text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sage/30"
+            />
+            <button
+              onclick="saveNewStaffPin()"
+              class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition"
+            >
+              Save PIN
+            </button>
+          </div>
+          <p class="text-[10px] text-inkMuted">Current shift-handoff PIN: <strong id="owner-current-pin-label">1234</strong></p>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-inkMuted">Quick Menu Price Check</p>
+          <div id="owner-menu-prices" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <button
+          onclick="lockOwnerToolbox()"
+          class="w-full py-2 rounded-xl bg-stoneBg border border-line text-xs font-semibold text-inkMuted hover:text-ink transition"
+        >
+          Lock Owner Toolbox
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CASE 3: INVITE DINER POP-OUT MODAL ==================== -->
+  <div id="invite-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeInviteModal()">
+    <div class="relative bg-surface w-full max-w-[340px] rounded-3xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <button
+        onclick="closeInviteModal()"
+        class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/20 text-white font-bold flex items-center justify-center hover:bg-white/30 transition"
+        aria-label="Close invite card"
+      >
+        ✕
+      </button>
+      <div class="bg-sage text-white p-5 pr-12 space-y-1.5">
+        <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider">Case 3 · Kitchen Invites Diner</span>
+        <h3 class="text-2xl font-extrabold leading-tight">Good for us both.</h3>
+        <p class="text-xs text-white/85 break-words">DiningArc™ helps us stay connected as a trusted pair.</p>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div class="space-y-2 text-xs text-ink">
+          <div class="p-3 rounded-2xl bg-sageSoft/70 border border-sage/15 space-y-0.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-sage">For You &amp; Your Family</p>
+            <p class="break-words">Tailor to your taste &amp; health · 1-tap repeat order · <strong>0% menu markup</strong></p>
+          </div>
+          <div class="p-3 rounded-2xl bg-stoneBg border border-line space-y-0.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-inkMuted">For Our Kitchen</p>
+            <p class="break-words">Happy regulars · Honest timing · Know your dishes before we cook</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-2xl bg-stoneBg border border-line flex items-center gap-3">
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fdiningarc.vercel.app%3Frole%3Ddiner%26invite%3Dfsp"
+            onerror="this.src='https://placehold.co/96x96/EAF2EE/1F4D3F?text=Diner+QR'"
+            alt="Scan to join DiningArc as Diner"
+            class="w-16 h-16 rounded-xl border border-line bg-white p-1 shrink-0"
+          />
+          <div class="space-y-0.5 min-w-0">
+            <p class="text-xs font-bold text-ink">Scan to Sign In &amp; Rate</p>
+            <p class="text-[11px] text-inkMuted leading-snug">No app download needed.</p>
+            <p class="text-[10px] font-mono text-sage truncate">diningarc.vercel.app</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP LOGIC ==================== -->
+  <script>
+    let sb = null;
+    let isDemo = false;
+    let restaurants = [];
+    let activeRestaurant = null;
+    let menuItems = [];
+    let tickets = [];
+    let pinEntry = '';
+    let currentStaffPin = '1234';
+    const DEMO_OWNER_PW = 'owner123';
+
+    function openOwnerModal() {
+      document.getElementById('owner-modal').classList.remove('hidden');
+      renderOwnerMenuPrices();
+    }
+
+    function closeOwnerModal() {
+      document.getElementById('owner-modal').classList.add('hidden');
+    }
+
+    function unlockOwnerToolbox() {
+      const val = document.getElementById('owner-password-input').value.trim();
+      if (val === DEMO_OWNER_PW) {
+        document.getElementById('owner-auth-view').classList.add('hidden');
+        document.getElementById('owner-controls-view').classList.remove('hidden');
+        document.getElementById('owner-current-pin-label').textContent = currentStaffPin;
+        renderOwnerMenuPrices();
+        showToast('Owner Toolbox unlocked.', 'success');
+      } else {
+        showToast('Incorrect Owner Password (demo: owner123).', 'error');
+      }
+    }
+
+    function lockOwnerToolbox() {
+      document.getElementById('owner-password-input').value = '';
+      document.getElementById('owner-controls-view').classList.add('hidden');
+      document.getElementById('owner-auth-view').classList.remove('hidden');
+      closeOwnerModal();
+    }
+
+    function saveNewStaffPin() {
+      const val = document.getElementById('owner-new-pin').value.trim();
+      if (!/^\d{4}$/.test(val)) {
+        return showToast('Staff PIN must be exactly 4 digits.', 'error');
+      }
+      currentStaffPin = val;
+      document.getElementById('owner-current-pin-label').textContent = currentStaffPin;
+      document.getElementById('owner-new-pin').value = '';
+      showToast(`Front Desk Staff PIN updated to ${currentStaffPin}`, 'success');
+    }
+
+    function renderOwnerMenuPrices() {
+      const el = document.getElementById('owner-menu-prices');
+      if (!el) return;
+      if (menuItems.length === 0) {
+        el.innerHTML = `<p class="text-[11px] text-inkMuted">Load a kitchen to view menu items.</p>`;
+        return;
+      }
+      el.innerHTML = menuItems
+        .map((m) => `
+          <div class="p-2.5 rounded-xl bg-stoneBg border border-line flex items-center justify-between gap-2">
+            <span class="font-medium text-ink truncate">${m.name}</span>
+            <span class="font-bold text-sage">$${((m.price_cents || 0) / 100).toFixed(2)}</span>
+          </div>
+        `)
+        .join('');
+    }
+
+    function printTicket(ticketId) {
+      const t = tickets.find((x) => x.id === ticketId);
+      if (!t) return;
+      const lines = [
+        `DiningArc™ Kitchen Ticket #${t.ticketNumber}`,
+        `Kitchen: ${activeRestaurant ? activeRestaurant.name : 'FSP'}`,
+        `Order: ${t.label}`,
+        `Status: ${t.status.toUpperCase()}`,
+        '--------------------------------',
+        ...t.items.map((i) => `${i.qty}x ${i.name} [${i.forWho}]${i.note ? `\n   NOTE: ${i.note}` : ''}`),
+        '--------------------------------',
+        `Subtotal: $${(t.subtotalCents / 100).toFixed(2)}`,
+      ].join('\n');
+
+      const win = window.open('', '_blank', 'width=320,height=520');
+      if (win) {
+        win.document.write(`
+          <html>
+            <head><title>Ticket #${t.ticketNumber}</title></head>
+            <body style="font-family:monospace;font-size:13px;padding:12px;white-space:pre-wrap;">${lines}</body>
+          </html>
+        `);
+        win.document.close();
+        win.focus();
+        win.print();
+      } else {
+        showToast(`Printed Ticket #${t.ticketNumber} (allow pop-ups to open thermal print view).`, 'info');
+      }
+    }
+
+    function openPinModal() {
+      pinEntry = '';
+      renderPinDots();
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+    }
+
+    function renderPinDots() {
+      const dots = document.querySelectorAll('#pin-dots span');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('bg-sage', idx < pinEntry.length);
+        dot.classList.toggle('bg-transparent', idx >= pinEntry.length);
+      });
+    }
+
+    function pressPin(digit) {
+      if (pinEntry.length >= 4) return;
+      pinEntry += digit;
+      renderPinDots();
+      if (pinEntry.length === 4) {
+        if (pinEntry === currentStaffPin) {
+          closePinModal();
+          showToast('Staff PIN verified! Kitchen console unlocked.', 'success');
+        } else {
+          showToast(`Incorrect PIN. Try ${currentStaffPin} for demo.`, 'error');
+          setTimeout(clearPin, 350);
+        }
+      }
+    }
+
+    function clearPin() {
+      pinEntry = '';
+      renderPinDots();
+    }
+
+    function openInviteModal() {
+      document.getElementById('invite-modal').classList.remove('hidden');
+    }
+
+    function closeInviteModal() {
+      document.getElementById('invite-modal').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden', 'bg-sageSoft', 'text-sage', 'border-sage/20', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-surface', 'text-ink', 'border-line');
+      if (type === 'success') el.classList.add('bg-sageSoft', 'text-sage', 'border-sage/20');
+      else if (type === 'error') el.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      else el.classList.add('bg-surface', 'text-ink', 'border-line');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function loadDemoMode() {
+      isDemo = true;
+      document.getElementById('live-status-pill').textContent = 'Demo Mode';
+      document.getElementById('live-status-pill').className = 'px-2.5 py-1 rounded-full bg-amberSoft text-amberInk text-[11px] font-bold whitespace-nowrap';
+      document.getElementById('demo-mode-btn').classList.add('hidden');
+      restaurants = [
+        {
+          id: 'demo-rest-1',
+          name: 'Kitchen A (Main Line)',
+          region: 'Cupertino / Saratoga',
+          chef_name: 'Chef Lin',
+          kitchen_load: 'Calm',
+          kitchen_capabilities: { style: 'wok_station', packaging: ['sauce_separate', 'vented_lid'] },
+        },
+        {
+          id: 'demo-rest-2',
+          name: 'Kitchen B (Dumpling Bar)',
+          region: 'San Jose',
+          chef_name: 'Chef Zhou',
+          kitchen_load: 'Busy +15 min',
+          kitchen_capabilities: { style: 'steamer_line', packaging: ['insulated_box'] },
+        },
+      ];
+      tickets = [
+        {
+          id: 't1',
+          ticketNumber: 1,
+          label: 'Sunday Family Dinner (DasFo)',
+          status: 'pending',
+          subtotalCents: 5200,
+          items: [
+            { qty: 1, name: 'Shared Greens', forWho: 'Shared Table', note: 'Low sodium' },
+            { qty: 1, name: 'Steamed Tofu Soup', forWho: 'GrandMa (DasFm)', note: 'Soft texture, no spicy' },
+            { qty: 1, name: 'Grilled Chicken Bowl', forWho: 'Ben (DasFm)', note: '' },
+          ],
+        },
+        {
+          id: 't2',
+          ticketNumber: 2,
+          label: 'Solo Order (DasS)',
+          status: 'preparing',
+          subtotalCents: 1850,
+          items: [
+            { qty: 1, name: 'Ginger Scallion Noodles', forWho: 'DasS', note: 'Sauce on side' },
+          ],
+        },
+      ];
+      menuItems = [
+        { id: 'm1', name: 'Shared Greens', price_cents: 1200, is_active: true, dietary_tags: ['low_sodium', 'vegan'] },
+        { id: 'm2', name: 'Steamed Tofu Soup', price_cents: 1600, is_active: true, dietary_tags: ['soft_texture', 'low_sodium'] },
+        { id: 'm3', name: 'Grilled Chicken Bowl', price_cents: 2400, is_active: true, dietary_tags: ['high_protein'] },
+        { id: 'm4', name: 'Spicy Pork Dumplings', price_cents: 1800, is_active: false, dietary_tags: ['spicy'] },
+      ];
+      showConsole();
+      renderRestaurantSelect();
+      selectRestaurant(restaurants[0].id);
+      showToast('Demo Mode active — test kitchen load, tickets & menu toggles!', 'success');
+    }
+
+    async function connectAndLoadFsp() {
+      const url = document.getElementById('sb-url').value.trim();
+      const key = document.getElementById('sb-key').value.trim();
+      if (!url || !key) return showToast('Enter both Supabase URL and Publishable Key.', 'error');
+      try {
+        isDemo = false;
+        sb = window.supabase.createClient(url, key);
+        const { data, error } = await sb
+          .from('restaurants')
+          .select('*')
+          .order('region', { ascending: true })
+          .order('name', { ascending: true });
+        if (error) throw error;
+        restaurants = data || [];
+        document.getElementById('live-status-pill').textContent = `${restaurants.length} Live FSPs`;
+        document.getElementById('live-status-pill').className = 'px-2.5 py-1 rounded-full bg-sageSoft text-sage text-[11px] font-bold';
+        showConsole();
+        renderRestaurantSelect();
+        if (restaurants.length > 0) await selectRestaurant(restaurants[0].id);
+        showToast(`Connected! Loaded ${restaurants.length} kitchens.`, 'success');
+      } catch (err) {
+        showToast(`Connection error: ${err.message}`, 'error');
+      }
+    }
+
+    function showConsole() {
+      document.getElementById('connect-bar').classList.add('hidden');
+      document.getElementById('welcome-state').classList.add('hidden');
+      document.getElementById('kitchen-header').classList.remove('hidden');
+      document.getElementById('console-grid').classList.remove('hidden');
+    }
+
+    function renderRestaurantSelect() {
+      const sel = document.getElementById('restaurant-select');
+      sel.innerHTML = restaurants
+        .map((r) => `<option value="${r.id}">${r.name} · ${r.region || 'Bay Area'}</option>`)
+        .join('');
+    }
+
+    async function selectRestaurant(id) {
+      activeRestaurant = restaurants.find((r) => r.id === id);
+      if (!activeRestaurant) return;
+
+      renderLoadButtons(activeRestaurant.kitchen_load || 'Calm');
+      const caps = activeRestaurant.kitchen_capabilities || {};
+      const pkg = (caps.packaging || []).map((p) => p.replace(/_/g, ' ')).join(', ') || 'Standard';
+      document.getElementById('kitchen-meta').innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-stoneBg font-semibold text-ink">${activeRestaurant.region || 'Bay Area'}</span>
+        <span>· ${activeRestaurant.chef_name || 'Main Kitchen Line'}</span>
+        <span>· Packaging: ${pkg}</span>
+      `;
+
+      if (!isDemo && sb) {
+        const { data: items } = await sb
+          .from('menu_items')
+          .select('*')
+          .eq('restaurant_id', id)
+          .order('name', { ascending: true });
+        menuItems = items || [];
+
+        // Fetch live incoming tickets for this FSP kitchen
+        try {
+          const { data: liveTickets, error: ticketErr } = await sb
+            .from('order_tickets')
+            .select(`
+              id,
+              ticket_number,
+              fsp_name,
+              subtotal_cents,
+              status,
+              created_at,
+              group_orders ( meal_name, shared_notes ),
+              order_items (
+                item_name,
+                qty,
+                is_shared_table,
+                dietary_warning,
+                diners ( display_name, role )
+              )
+            `)
+            .eq('restaurant_id', id)
+            .order('created_at', { ascending: false })
+            .limit(25);
+
+          if (ticketErr) throw ticketErr;
+
+          tickets = (liveTickets || []).map((t) => ({
+            id: t.id,
+            ticketNumber: t.ticket_number || 0,
+            label: t.group_orders?.meal_name || t.fsp_name || 'Family Order',
+            status: t.status === 'sent_to_fsp' ? 'preparing' : (t.status || 'pending'),
+            subtotalCents: t.subtotal_cents || 0,
+            items: (t.order_items || []).map((item) => ({
+              qty: item.qty || 1,
+              name: item.item_name || 'Dish',
+              forWho: item.is_shared_table
+                ? 'Shared Table'
+                : (item.diners ? `${item.diners.display_name} (${item.diners.role})` : 'Diner'),
+              note: item.dietary_warning || t.group_orders?.shared_notes || '',
+            })),
+          }));
+        } catch (err) {
+          tickets = [];
+          showToast(`Tickets feed note: ${err.message}`, 'info');
+        }
+      }
+
+      renderMenuList();
+      renderTicketList();
+    }
+
+    function renderLoadButtons(currentLoad) {
+      const norm = (currentLoad || 'Calm').toLowerCase();
+      const map = [
+        { id: 'load-calm', active: norm.includes('calm'), cls: 'bg-sage text-white shadow-sm' },
+        { id: 'load-busy', active: norm.includes('busy'), cls: 'bg-amberSoft text-amberInk border border-amberInk/20' },
+        { id: 'load-paused', active: norm.includes('paused'), cls: 'bg-red-600 text-white shadow-sm' },
+      ];
+      map.forEach((b) => {
+        const el = document.getElementById(b.id);
+        el.className = `px-3 py-1.5 rounded-xl text-xs font-semibold transition ${b.active ? b.cls : 'text-inkMuted hover:text-ink'}`;
+      });
+    }
+
+    async function setKitchenLoad(newLoad) {
+      if (!activeRestaurant) return;
+      activeRestaurant.kitchen_load = newLoad;
+      renderLoadButtons(newLoad);
+      if (!isDemo && sb) {
+        const { error } = await sb
+          .from('restaurants')
+          .update({ kitchen_load: newLoad })
+          .eq('id', activeRestaurant.id);
+        if (error) {
+          showToast(`Note: DB update blocked (enable RLS update policy for FSP): ${error.message}`, 'error');
+          return;
+        }
+      }
+      showToast(`Kitchen load set to "${newLoad}"`, 'success');
+    }
+
+    function renderTicketList() {
+      const el = document.getElementById('ticket-list');
+      document.getElementById('ticket-count').textContent = tickets.length;
+      if (tickets.length === 0) {
+        el.innerHTML = `<div class="p-6 rounded-2xl bg-stoneBg border border-line text-center text-xs text-inkMuted">No open tickets right now. Calm kitchen!</div>`;
+        return;
+      }
+
+      const nextStatus = { pending: 'preparing', preparing: 'ready', ready: 'completed', completed: 'completed' };
+      const btnLabel = { pending: 'Start Prep', preparing: 'Mark Ready', ready: 'Complete', completed: 'Done' };
+      const statusBadge = {
+        pending: 'bg-amberSoft text-amberInk',
+        preparing: 'bg-sageSoft text-sage',
+        ready: 'bg-sage text-white',
+        completed: 'bg-stoneBg text-inkMuted',
+      };
+
+      el.innerHTML = tickets
+        .map(
+          (t) => `
+            <div class="p-4 rounded-2xl bg-stoneBg border border-line space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-ink text-white text-[10px] font-bold">Ticket #${t.ticketNumber}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusBadge[t.status]}">${t.status}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-ink mt-1.5">${t.label}</h3>
+                </div>
+                <span class="text-xs font-bold text-sage">$${(t.subtotalCents / 100).toFixed(2)}</span>
+              </div>
+
+              <div class="space-y-1 pt-2 border-t border-line/70">
+                ${t.items
+                  .map(
+                    (i) => `
+                      <div class="text-xs flex items-start justify-between gap-2">
+                        <div>
+                          <span class="font-semibold text-ink">${i.qty}× ${i.name}</span>
+                          <span class="text-inkMuted">· ${i.forWho}</span>
+                          ${i.note ? `<p class="text-[11px] text-amberInk font-medium">Note: ${i.note}</p>` : ''}
+                        </div>
+                      </div>
+                    `
+                  )
+                  .join('')}
+              </div>
+
+              ${
+                t.status !== 'completed'
+                  ? `
+                    <div class="grid grid-cols-2 gap-2">
+    async function advanceTicket(ticketId, status) {
+      const t = tickets.find((x) => x.id === ticketId);
+      if (!t) return;
+      t.status = status;
+      renderTicketList();
+
+      if (!isDemo && sb) {
+        const dbStatus = status === 'preparing' ? 'sent_to_fsp' : status;
+        const { error } = await sb
+          .from('order_tickets')
+          .update({ status: dbStatus })
+          .eq('id', ticketId);
+        if (error) {
+          showToast(`Note: DB ticket update blocked (check RLS policy): ${error.message}`, 'error');
+          return;
+        }
+      }
+      showToast(`Ticket #${t.ticketNumber} moved to "${status}"`, 'success');
+    }
+
+    function renderMenuList() {
+      const el = document.getElementById('menu-list');
+      document.getElementById('menu-count').textContent = menuItems.length;
+      if (menuItems.length === 0) {
+        el.innerHTML = `<div class="p-6 rounded-2xl bg-stoneBg border border-line text-center text-xs text-inkMuted">No menu items found for this kitchen.</div>`;
+        return;
+      }
+
+      el.innerHTML = menuItems
+        .map((item) => {
+          const price = item.price_cents ? `$${(item.price_cents / 100).toFixed(2)}` : '$0.00';
+          const tags = (item.dietary_tags || [])
+            .map((t) => `<span class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-medium">${t.replace(/_/g, ' ')}</span>`)
+            .join('');
+          const activeBtn = item.is_active
+            ? 'bg-sage text-white'
+            : 'bg-red-100 text-red-700 border border-red-200';
+          return `
+            <div class="p-3.5 rounded-2xl bg-stoneBg border border-line flex items-start justify-between gap-3 ${item.is_active ? '' : 'opacity-70'}">
+              <div class="space-y-1">
+                <h4 class="text-sm font-semibold text-ink leading-snug">${item.name}</h4>
+                <p class="text-xs font-bold text-sage">${price}</p>
+                ${tags ? `<div class="flex flex-wrap gap-1 pt-0.5">${tags}</div>` : ''}
+              </div>
+              <button
+                onclick="toggleMenuItem('${item.id}')"
+                class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap ${activeBtn}"
+              >
+                ${item.is_active ? 'Active' : 'Sold Out'}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function toggleMenuItem(itemId) {
+      const item = menuItems.find((i) => i.id === itemId);
+      if (!item) return;
+      item.is_active = !item.is_active;
+      renderMenuList();
+      if (!isDemo && sb) {
+        const { error } = await sb
+          .from('menu_items')
+          .update({ is_active: item.is_active })
+          .eq('id', itemId);
+        if (error) {
+          showToast(`Note: DB update blocked (enable RLS update policy for FSP): ${error.message}`, 'error');
+          return;
+        }
+      }
+      showToast(`${item.name} marked ${item.is_active ? 'Active' : 'Sold Out'}`, 'info');
+    }
+  </script>
+</body>
+</html>
