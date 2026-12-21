@@ -2,12 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DiningArc™ · 品康桥 — Diner App (DasS)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DiningArc™ · 品康桥 — Mockup</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Supabase JS v2 -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,192 +31,306 @@
     };
   </script>
   <style>
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    @media screen and (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-stoneBg text-ink font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-stoneBg text-ink font-sans antialiased min-h-screen flex flex-col overflow-x-hidden w-full">
 
-  <!-- ==================== TOP BAR ==================== -->
-  <header class="sticky top-0 z-30 bg-stoneBg/90 backdrop-blur-md border-b border-line">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="unionGradDiner" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#10B981" />
-                <stop offset="50%" stop-color="#3B82F6" />
-                <stop offset="100%" stop-color="#F97316" />
-              </linearGradient>
-            </defs>
-            <path d="M6 5.5V12.5C6 15.8137 8.68629 18.5 12 18.5C15.3137 18.5 18 15.8137 18 12.5V5.5" stroke="url(#unionGradDiner)" stroke-width="3.2" stroke-linecap="round" />
-          </svg>
+  <!-- ==================== TOP BAR: DiningArc | EN/中文 | Cart ==================== -->
+  <header class="sticky top-0 z-30 bg-stoneBg/95 backdrop-blur-md border-b border-line">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-2 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-surface border border-line flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+              <defs>
+                <linearGradient id="uGrad" x1="4" y1="5" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#10B981" />
+                  <stop offset="50%" stop-color="#3B82F6" />
+                  <stop offset="100%" stop-color="#F97316" />
+                </linearGradient>
+              </defs>
+              <path d="M6 5.5V12.5C6 15.8137 8.68629 18.5 12 18.5C15.3137 18.5 18 15.8137 18 12.5V5.5" stroke="url(#uGrad)" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-extrabold leading-tight">DiningArc™</h1>
+            <p id="subtitle" class="text-[11px] text-inkMuted">Tastier × Healthier</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-sm font-bold leading-tight">DiningArc™ <span class="text-sage font-semibold">· DasS</span></h1>
-          <p id="header-subtitle" class="text-[11px] text-inkMuted">Diner as Solo</p>
+
+        <div class="flex items-center gap-2">
+          <button id="lang-btn" onclick="toggleLang()" class="px-2.5 py-1.5 rounded-xl bg-surface border border-line text-[11px] font-semibold hover:bg-stoneBg transition">
+            中文
+          </button>
         </div>
       </div>
 
+      <!-- 3 PRIMARY TABS: Self | Family | QR / Invite + Cart -->
       <div class="flex items-center gap-2">
-        <button
-          id="lang-btn"
-          onclick="toggleLang()"
-          class="px-2.5 py-1.5 rounded-xl bg-surface border border-line text-[11px] font-semibold text-ink hover:bg-stoneBg transition"
-        >
-          中文
-        </button>
-        <button
-          onclick="toggleCartDrawer()"
-          class="px-3.5 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
-        >
-          <span id="cart-btn-label">My Order</span>
-          <span id="cart-count-badge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">0</span>
+        <nav class="flex-1 grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-surface border border-line text-xs font-bold">
+          <button id="tab-self" onclick="switchTab('self')" class="py-2 rounded-xl bg-sage text-white transition">Self</button>
+          <button id="tab-family" onclick="switchTab('family')" class="py-2 rounded-xl text-inkMuted hover:text-ink transition">Family</button>
+          <button id="tab-qr" onclick="switchTab('qr')" class="py-2 rounded-xl text-inkMuted hover:text-ink transition">QR / Invite</button>
+        </nav>
+        <button onclick="toggleCartDrawer()" class="px-3 py-2.5 rounded-2xl bg-sage text-white text-xs font-bold flex items-center gap-1.5 shadow-sm hover:opacity-90 transition shrink-0">
+          <span id="cart-label">Cart</span>
+          <span id="cart-badge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-ink text-white text-xs font-semibold shadow-lg whitespace-nowrap"></div>
 
-    <!-- INLINE TOAST -->
-    <div id="toast" class="hidden p-3 rounded-2xl border text-xs font-medium"></div>
+  <!-- ==================== SIGN IN / DEMO GATE ==================== -->
+  <div id="auth-gate" class="fixed inset-0 z-50 bg-stoneBg/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface w-full max-w-sm rounded-3xl border border-line shadow-xl p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-stoneBg border border-line flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M6 5.5V12.5C6 15.8137 8.68629 18.5 12 18.5C15.3137 18.5 18 15.8137 18 12.5V5.5" stroke="url(#uGrad)" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-extrabold text-ink leading-tight">DiningArc™</h2>
+          <p class="text-[11px] text-inkMuted">Connect Live Kitchens · or Demo</p>
+        </div>
+      </div>
 
-    <!-- ==================== SUPABASE CONNECTION BAR ==================== -->
-    <section id="connect-bar" class="bg-surface rounded-3xl border border-line p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
-      <div class="flex-1">
-        <label class="block text-[11px] font-semibold text-inkMuted mb-1">Supabase Project URL</label>
-        <input
-          id="sb-url"
-          type="url"
-          value="https://wavxonxwekrpckxbpstv.supabase.co"
-          class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
-        />
+      <div class="space-y-2.5">
+        <div>
+          <label for="sb-url" class="block text-[11px] font-semibold text-inkMuted mb-1">Supabase Project URL</label>
+          <input
+            id="sb-url"
+            type="url"
+            value="https://wavxonxwekrpckxbpstv.supabase.co"
+            class="w-full px-3 py-2.5 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+        </div>
+        <div>
+          <label for="sb-key" class="block text-[11px] font-semibold text-inkMuted mb-1">Publishable / Anon Public Key</label>
+          <input
+            id="sb-key"
+            type="password"
+            placeholder="sb_publishable_..."
+            class="w-full px-3 py-2.5 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
+          />
+        </div>
+        <button
+          onclick="connectSupabase()"
+          class="w-full py-2.5 rounded-xl bg-ink text-white text-xs font-bold hover:opacity-90 transition shadow-sm"
+        >
+          Load Live Kitchens
+        </button>
       </div>
-      <div class="flex-1">
-        <label class="block text-[11px] font-semibold text-inkMuted mb-1">Publishable / Anon Public Key</label>
-        <input
-          id="sb-key"
-          type="password"
-          placeholder="sb_publishable_..."
-          class="w-full px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
-        />
+
+      <div class="flex items-center gap-2 text-[10px] text-inkMuted uppercase font-semibold">
+        <div class="flex-1 h-px bg-line"></div>
+        <span>or</span>
+        <div class="flex-1 h-px bg-line"></div>
       </div>
+
       <button
-        onclick="connectAndLoad()"
-        class="px-5 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition whitespace-nowrap"
+        onclick="enterDemoMode()"
+        class="w-full py-2.5 rounded-xl bg-sageSoft text-sage text-xs font-bold hover:opacity-90 transition"
       >
-        Load Live Kitchens
+        Continue as Guest / Demo
       </button>
+
+      <p class="text-[10px] text-inkMuted text-center leading-relaxed">
+        Your raw taste &amp; health profile stays private on your Diner Seat.<br />Only derived food-level briefs cross the Arc.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-4 space-y-5 min-w-0">
+
+    <!-- ==================== TAB 1: SELF ==================== -->
+    <section id="panel-self" class="space-y-4">
+      <!-- myPreferences & my2Weeks Diet -->
+      <div class="bg-surface rounded-3xl border border-line p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="self-pref-title" class="text-sm font-bold text-ink">myPreferences</h2>
+            <p id="self-pref-sub" class="text-[11px] text-inkMuted">Static personal profile · applies to Self &amp; Family</p>
+          </div>
+          <button id="filter-toggle-btn" onclick="toggleFilter()" class="px-3 py-1 rounded-full text-[11px] font-bold bg-sage text-white transition">
+            Filter: ON
+          </button>
+        </div>
+        <div class="space-y-2.5 pt-1">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-inkMuted mb-1.5">Taste Tags</p>
+            <div id="taste-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-inkMuted mb-1.5">Health Tags</p>
+            <div id="health-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+      <div class="bg-surface rounded-3xl border border-line p-4 shadow-sm">
+        <button onclick="toggleDietCard()" class="w-full flex items-center justify-between gap-2 text-left">
+          <div>
+            <h2 id="self-diet-title" class="text-sm font-bold text-ink">my2Weeks Diet</h2>
+            <p id="self-diet-sub" class="text-[11px] text-inkMuted">Low sodium · High protein · 1-tap weekly rhythm</p>
+          </div>
+          <span id="diet-chevron" class="px-2.5 py-1 rounded-full bg-stoneBg border border-line text-[10px] font-bold text-inkMuted shrink-0 transition">
+            Show ▾
+          </span>
+        </button>
+
+        <div id="diet-body" class="hidden space-y-2.5 pt-3 mt-3 border-t border-line/70">
+          <div class="flex items-center justify-end gap-1.5">
+            <button onclick="autoFillDiet()" class="px-2.5 py-1 rounded-full bg-sageSoft text-sage text-[10px] font-bold hover:opacity-90 transition">✨ Auto-Fill</button>
+            <div class="flex bg-stoneBg p-0.5 rounded-full border border-line text-[10px] font-bold">
+              <button id="diet-w1-btn" onclick="switchDietWeek(1)" class="px-2.5 py-0.5 rounded-full bg-sage text-white transition">W1</button>
+              <button id="diet-w2-btn" onclick="switchDietWeek(2)" class="px-2.5 py-0.5 rounded-full text-inkMuted hover:text-ink transition">W2</button>
+            </div>
+          </div>
+          <div id="diet-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- ==================== SEARCH & REGION FILTERS ==================== -->
-    <section class="space-y-3">
-      <div class="relative">
-        <input
-          id="search-input"
-          type="text"
-          oninput="renderRestaurants()"
-          placeholder="Search local kitchens, dishes, or neighborhood..."
-          class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-surface border border-line text-sm focus:outline-none focus:ring-2 focus:ring-sage/30"
-        />
-        <svg class="w-4 h-4 text-inkMuted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-        </svg>
+    <!-- ==================== TAB 2: FAMILY ==================== -->
+    <section id="panel-family" class="hidden space-y-4">
+      <div class="bg-surface rounded-3xl border border-line p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="fam-title" class="text-sm font-bold text-ink">Members &amp; Guests</h2>
+            <p id="fam-sub" class="text-[11px] text-inkMuted">✓ Included in Matrix · □ Skip today</p>
+          </div>
+          <button onclick="switchTab('qr')" class="px-3 py-1.5 rounded-xl bg-ink text-white text-[11px] font-semibold hover:opacity-90 transition">
+            Scan QR
+          </button>
+        </div>
+
+        <div id="family-roster-list" class="space-y-2"></div>
+
+        <!-- Quick Add -->
+        <div class="pt-2 border-t border-line/70 flex gap-2">
+          <input id="add-name" type="text" placeholder="Add family or guest..." class="flex-1 px-3 py-2 rounded-xl bg-stoneBg border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
+          <select id="add-role" class="px-2.5 py-2 rounded-xl bg-stoneBg border border-line text-xs font-semibold">
+            <option value="Fm">Fm</option>
+            <option value="Guest">Guest</option>
+          </select>
+          <button onclick="addMember()" class="px-3.5 py-2 rounded-xl bg-sage text-white text-xs font-semibold">+ Add</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: QR / INVITE ==================== -->
+    <section id="panel-qr" class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-surface rounded-3xl border border-line p-5 text-center space-y-3 shadow-sm">
+          <span class="px-2.5 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold uppercase">Self</span>
+          <h3 class="text-sm font-bold">My Personal QR</h3>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fdiningarc.vercel.app%3Fmember%3Djun"
+            onerror="this.src='https://placehold.co/120x120/EAF2EE/1F4D3F?text=My+QR'"
+            alt="My QR"
+            class="w-32 h-32 mx-auto rounded-2xl border border-line bg-white p-1.5"
+          />
+          <p class="text-[11px] text-inkMuted">Let family scan to add you to their roster in 1 tap.</p>
+        </div>
+
+        <div class="bg-surface rounded-3xl border border-line p-5 text-center space-y-3 shadow-sm">
+          <span class="px-2.5 py-0.5 rounded-full bg-amberSoft text-amberInk text-[10px] font-bold uppercase">Invite FSP</span>
+          <h3 class="text-sm font-bold">Invite a Local Kitchen</h3>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fdiningarc.vercel.app%3Frole%3Dfsp%26invite%3Ddiner"
+            onerror="this.src='https://placehold.co/120x120/FEF3C7/92400E?text=FSP+QR'"
+            alt="Invite FSP QR"
+            class="w-32 h-32 mx-auto rounded-2xl border border-line bg-white p-1.5"
+          />
+          <p class="text-[11px] text-inkMuted">0% menu markup · Clean tickets for your favorite kitchen.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ORDERING WORKFLOW: [ ] For Self ==================== -->
+    <section id="section-order-self" class="bg-surface rounded-3xl border border-line p-4 space-y-3 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-sm font-extrabold text-ink">For Self</span>
+        <span class="text-[11px] font-semibold text-sage">Agent · Manual</span>
       </div>
 
-      <div id="region-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="self-order-body" class="space-y-3 pt-2 border-t border-line/70">
+        <!-- Agent Order For Self -->
+        <button onclick="agentOrderSelf()" class="w-full py-2.5 px-4 rounded-2xl bg-sage text-white text-xs font-bold flex items-center justify-between hover:opacity-90 transition shadow-sm">
+          <span>✨ Agent Order For Self</span>
+          <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">1-Tap AI</span>
+        </button>
 
-      <!-- Restaurant Cards Grid -->
-      <div id="restaurant-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        <div class="col-span-full text-center py-12 bg-surface rounded-3xl border border-line">
-          <p class="text-sm font-semibold text-ink">Ready to load your live kitchens</p>
-          <p class="text-xs text-inkMuted mt-1">Paste your <code class="font-mono">sb_publishable_...</code> key above and click <strong>Load Live Kitchens</strong>.</p>
+        <!-- Manual Flow For Self -->
+        <div class="space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-inkMuted">Manual Flow For Self</p>
+          <div id="self-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="self-kitchen-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ORDERING WORKFLOW: [ ] For Family ==================== -->
+    <section id="section-order-family" class="hidden bg-surface rounded-3xl border border-line p-4 space-y-3 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-sm font-extrabold text-ink">For Family</span>
+        <span class="text-[11px] font-semibold text-sage">Agent · Matrix</span>
+      </div>
+
+      <div id="family-order-body" class="space-y-3 pt-2 border-t border-line/70">
+        <!-- Agent Order For Family -->
+        <button onclick="agentOrderFamily()" class="w-full py-2.5 px-4 rounded-2xl bg-ink text-white text-xs font-bold flex items-center justify-between hover:opacity-90 transition shadow-sm">
+          <span>✨ Agent Order For Family</span>
+          <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">1-Tap AI</span>
+        </button>
+
+        <!-- Manual Flow For Family -->
+        <div class="space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-inkMuted">Manual Flow For Family · Favorite List (Pick 1)</p>
+          <div id="fam-fav-picker" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Family Order Matrix -->
+          <div id="family-matrix-wrap" class="rounded-2xl border border-line overflow-x-auto no-scrollbar bg-stoneBg/40"></div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs font-semibold text-inkMuted">Matrix Total: <strong id="matrix-grand-total" class="text-sage text-sm">$0.00</strong></span>
+            <button onclick="commitMatrix()" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold hover:opacity-90 transition shadow-sm">
+              Commit to Cart
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== MENU MODAL ==================== -->
-  <div id="menu-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-line shadow-xl max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="p-5 border-b border-line flex items-start justify-between gap-3">
+  <!-- ==================== CART DRAWER ==================== -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm" onclick="toggleCartDrawer()">
+    <div class="bg-surface w-full max-w-md h-full shadow-2xl border-l border-line flex flex-col" onclick="event.stopPropagation()">
+      <div class="p-4 border-b border-line flex items-center justify-between">
         <div>
-          <span id="modal-region" class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-bold uppercase tracking-wider"></span>
-          <h3 id="modal-name" class="text-lg font-bold mt-1.5 leading-snug"></h3>
-          <p id="modal-chef" class="text-xs text-inkMuted"></p>
+          <h3 class="text-sm font-bold">Order Cart</h3>
+          <p class="text-[11px] text-inkMuted">0% menu markup · Direct to kitchen</p>
         </div>
-        <button
-          onclick="closeMenuModal()"
-          class="w-8 h-8 rounded-full bg-stoneBg text-ink flex items-center justify-center text-sm font-bold hover:bg-line transition"
-        >
-          ✕
-        </button>
+        <button onclick="toggleCartDrawer()" class="w-8 h-8 rounded-full bg-stoneBg text-ink text-xs font-bold">✕</button>
       </div>
-
-      <div id="modal-menu-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
-
-      <div class="p-4 border-t border-line bg-stoneBg/60 flex items-center justify-between text-[11px] text-inkMuted">
-        <span id="modal-packaging">0% menu markup</span>
-        <button
-          onclick="closeMenuModal()"
-          class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:opacity-90 transition"
-        >
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== SOLO CART DRAWER ==================== -->
-  <div id="cart-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm">
-    <div class="bg-surface w-full max-w-md h-full shadow-2xl border-l border-line flex flex-col">
-      <div class="p-5 border-b border-line flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold">My Order (DasS)</h3>
-          <p class="text-xs text-inkMuted">Direct from kitchen · 0% menu markup</p>
-        </div>
-        <button
-          onclick="toggleCartDrawer()"
-          class="w-8 h-8 rounded-full bg-stoneBg text-ink flex items-center justify-center text-sm font-bold hover:bg-line transition"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
-
-      <div class="p-5 border-t border-line bg-stoneBg/60 space-y-3">
-        <div>
-          <label class="block text-[11px] font-semibold text-inkMuted mb-1">Personal Note (optional)</label>
-          <input
-            id="solo-note"
-            type="text"
-            placeholder="Less oil, no spicy, sauce on side..."
-            class="w-full px-3 py-2 rounded-xl bg-surface border border-line text-xs focus:outline-none focus:ring-2 focus:ring-sage/30"
-          />
-        </div>
-        <div class="flex items-center justify-between text-sm font-bold">
+      <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      <div class="p-4 border-t border-line bg-stoneBg/60 space-y-2.5">
+        <div class="flex justify-between text-sm font-bold">
           <span>Est. Total</span>
           <span id="cart-total" class="text-sage">$0.00</span>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            onclick="copySoloOrder()"
-            class="py-2.5 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition"
-          >
-            Copy Order
-          </button>
-          <button
-            onclick="clearCart()"
-            class="py-2.5 rounded-xl bg-surface border border-line text-xs font-semibold text-inkMuted hover:text-ink transition"
-          >
-            Clear
-          </button>
-        </div>
+        <button onclick="copyCartSummary()" class="w-full py-2.5 rounded-xl bg-sage text-white text-xs font-bold">Copy Order Summary</button>
+        <button onclick="cart=[]; renderCart();" class="w-full py-2 rounded-xl bg-surface border border-line text-[11px] font-semibold text-inkMuted">Clear Cart</button>
       </div>
     </div>
   </div>
@@ -226,255 +338,431 @@
   <!-- ==================== APP LOGIC ==================== -->
   <script>
     let lang = 'en';
-    let sb = null;
-    let allRestaurants = [];
-    let selectedRegion = 'All';
+    let filterOn = true;
+    const TASTE_PREFS = ['Savory', 'Mild', 'Ginger/Scallion', 'Extra greens', 'Garlic'];
+    const HEALTH_PREFS = ['Low sodium', 'Light oil', 'Sauce on side', 'High protein', 'No spicy'];
+    let activeTastePrefs = ['Savory', 'Extra greens'];
+    let activeHealthPrefs = ['Low sodium', 'Light oil', 'High protein'];
+
+    let selfFilter = 'Favorite';
+    const SELF_FILTERS = ['Recent', 'Favorite', '10 mi', '20 mi', 'All'];
+
+    const KITCHENS = [
+      {
+        id: 'k1', name: 'Lazy Dog Kitchen', load: 'Calm', miles: 3, fav: true, recent: true,
+        menu: [
+          { id: 'm1', name: 'Grilled Lemon Chicken', price: 2350 },
+          { id: 'm2', name: 'Crispy Tofu Bowl', price: 1900 },
+          { id: 'm3', name: 'Market Greens', price: 1200 },
+        ],
+      },
+      {
+        id: 'k2', name: 'Chef Lin Wok', load: 'Calm', miles: 5, fav: true, recent: true,
+        menu: [
+          { id: 'm4', name: 'Steamed Tofu Soup', price: 1600 },
+          { id: 'm5', name: 'Ginger Scallion Fish', price: 2400 },
+          { id: 'm6', name: 'Garlic String Beans', price: 1350 },
+        ],
+      },
+      {
+        id: 'k3', name: 'Hercules Cantina', load: 'Busy +15m', miles: 9, fav: false, recent: false,
+        menu: [
+          { id: 'm7', name: 'Herb Chicken Plate', price: 2100 },
+          { id: 'm8', name: 'Charred Veggie Bowl', price: 1750 },
+        ],
+      },
+      {
+        id: 'k4', name: 'Peninsula Dumpling Bar', load: 'Calm', miles: 16, fav: false, recent: false,
+        menu: [
+          { id: 'm9', name: 'Boiled Shrimp Dumplings', price: 1800 },
+          { id: 'm10', name: 'Veggie Noodle Soup', price: 1500 },
+        ],
+      },
+    ];
+
+    let selectedFamKitchenId = 'k1';
+    let familyMembers = [
+      { id: 'share', name: 'Share', role: 'Share', included: true, note: 'Family style' },
+      { id: 'fm1', name: 'Jun (Me)', role: 'Fm', included: true, note: 'Low sodium' },
+      { id: 'fm2', name: 'Ben', role: 'Fm', included: true, note: 'High protein' },
+      { id: 'g1', name: 'Guest', role: 'Guest', included: false, note: 'No shellfish' },
+    ];
+    let matrixQty = {};
     let cart = [];
+    let activeDietWeek = 1;
+    const DIET_POOL = [
+      { name: 'Grilled Chicken Bowl', kitchen: 'Lazy Dog Kitchen', price: 2350 },
+      { name: 'Steamed Fish Plate', kitchen: 'Chef Lin Wok', price: 2400 },
+      { name: 'Tofu & Greens Soup', kitchen: 'Chef Lin Wok', price: 1600 },
+      { name: 'Herb Chicken Plate', kitchen: 'Hercules Cantina', price: 2100 },
+      { name: 'Boiled Shrimp Dumplings', kitchen: 'Peninsula Dumpling Bar', price: 1800 },
+      { name: 'Crispy Tofu Bowl', kitchen: 'Lazy Dog Kitchen', price: 1900 },
+      { name: 'Garlic String Beans', kitchen: 'Chef Lin Wok', price: 1350 },
+    ];
+    let dietPlan = {
+      1: [
+        { day: 'Mon', ...DIET_POOL[0] },
+        { day: 'Tue', ...DIET_POOL[1] },
+        { day: 'Wed', ...DIET_POOL[2] },
+        { day: 'Thu', ...DIET_POOL[3] },
+        { day: 'Fri', ...DIET_POOL[4] },
+        { day: 'Sat', ...DIET_POOL[5] },
+        { day: 'Sun', ...DIET_POOL[6] },
+      ],
+      2: [
+        { day: 'Mon', ...DIET_POOL[5] },
+        { day: 'Tue', ...DIET_POOL[3] },
+        { day: 'Wed', ...DIET_POOL[4] },
+        { day: 'Thu', ...DIET_POOL[1] },
+        { day: 'Fri', ...DIET_POOL[0] },
+        { day: 'Sat', ...DIET_POOL[2] },
+        { day: 'Sun', ...DIET_POOL[6] },
+      ],
+    };
+
+    function toggleDietCard() {
+      const body = document.getElementById('diet-body');
+      const chev = document.getElementById('diet-chevron');
+      const isHidden = body.classList.toggle('hidden');
+      chev.textContent = isHidden ? 'Show ▾' : 'Hide ▴';
+    }
+
+    function switchDietWeek(week) {
+      activeDietWeek = week;
+      document.getElementById('diet-w1-btn').className = week === 1
+        ? 'px-2.5 py-0.5 rounded-full bg-sage text-white transition'
+        : 'px-2.5 py-0.5 rounded-full text-inkMuted hover:text-ink transition';
+      document.getElementById('diet-w2-btn').className = week === 2
+        ? 'px-2.5 py-0.5 rounded-full bg-sage text-white transition'
+        : 'px-2.5 py-0.5 rounded-full text-inkMuted hover:text-ink transition';
+      renderDietPlan();
+    }
+
+    function swapDietDay(dayIdx) {
+      const current = dietPlan[activeDietWeek][dayIdx];
+      const next = DIET_POOL[(DIET_POOL.findIndex((d) => d.name === current.name) + 1) % DIET_POOL.length];
+      dietPlan[activeDietWeek][dayIdx] = { day: current.day, ...next };
+      renderDietPlan();
+    }
+
+    function autoFillDiet() {
+      const shuffled = [...DIET_POOL].sort(() => Math.random() - 0.5);
+      dietPlan[activeDietWeek] = dietPlan[activeDietWeek].map((d, i) => ({ day: d.day, ...shuffled[i % shuffled.length] }));
+      renderDietPlan();
+      showToast(`✨ Refreshed Week ${activeDietWeek} plan!`);
+    }
+
+    function renderDietPlan() {
+      const days = dietPlan[activeDietWeek];
+      document.getElementById('diet-grid').innerHTML = days.map((d, i) => `
+        <div class="p-2.5 rounded-2xl bg-stoneBg border border-line flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <p class="text-[10px] font-bold text-inkMuted uppercase">${d.day}</p>
+              <button onclick="swapDietDay(${i})" class="text-[11px] text-inkMuted hover:text-ink font-bold" title="Swap dish">↻</button>
+            </div>
+            <p class="font-semibold text-ink leading-snug mt-0.5">${d.name}</p>
+            <p class="text-[10px] text-inkMuted truncate">${d.kitchen}</p>
+          </div>
+          <button onclick="addToCart('${d.kitchen}', '${d.name}', ${d.price}, 'Self (W${activeDietWeek} ${d.day})')" class="w-full py-1 rounded-lg bg-sageSoft text-sage text-[10px] font-bold hover:bg-sage hover:text-white transition">
+            + Order
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function connectSupabase() {
+      const url = document.getElementById('sb-url').value.trim();
+      const key = document.getElementById('sb-key').value.trim();
+      if (!url || !key) {
+        return showToast('Enter both Supabase URL and Publishable Key.');
+      }
+      document.getElementById('auth-gate').classList.add('hidden');
+      showToast('Connected! Loading kitchens...');
+    }
+
+    function enterDemoMode() {
+      document.getElementById('auth-gate').classList.add('hidden');
+      showToast('Demo Mode active — browse freely!');
+    }
 
     function toggleLang() {
       lang = lang === 'en' ? 'zh' : 'en';
       const z = lang === 'zh';
       document.getElementById('lang-btn').textContent = z ? 'EN' : '中文';
-      document.getElementById('header-subtitle').textContent = z ? '单人食客' : 'Diner as Solo';
-      document.getElementById('cart-btn-label').textContent = z ? '我的订单' : 'My Order';
-      document.getElementById('search-input').placeholder = z
-        ? '搜索本地厨房、菜品或社区...'
-        : 'Search local kitchens, dishes, or neighborhood...';
-      document.getElementById('solo-note').placeholder = z
-        ? '少油、不辣、酱料分装...'
-        : 'Less oil, no spicy, sauce on side...';
+      document.getElementById('subtitle').textContent = z ? '更美味 · 更健康' : 'Tastier × Healthier';
+      document.getElementById('tab-self').textContent = z ? '自己' : 'Self';
+      document.getElementById('tab-family').textContent = z ? '家庭' : 'Family';
+      document.getElementById('tab-qr').textContent = z ? '扫码 / 邀请' : 'QR / Invite';
+      document.getElementById('cart-label').textContent = z ? '购物车' : 'Cart';
     }
 
-    async function connectAndLoad() {
-      const url = document.getElementById('sb-url').value.trim();
-      const key = document.getElementById('sb-key').value.trim();
-      if (!url || !key) return showToast('Enter both Supabase URL and Publishable Key.', 'error');
-      try {
-        sb = window.supabase.createClient(url, key);
-        const { data, error } = await sb
-          .from('restaurants')
-          .select('*')
-          .eq('is_live', true)
-          .order('region', { ascending: true })
-          .order('name', { ascending: true });
-        if (error) throw error;
-        allRestaurants = data || [];
-        renderRegionChips();
-        renderRestaurants();
-        showToast(`Loaded ${allRestaurants.length} live kitchens!`, 'success');
-      } catch (err) {
-        showToast(`Connection error: ${err.message}`, 'error');
-      }
+    function switchTab(tab) {
+      ['self', 'family', 'qr'].forEach((t) => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).className = t === tab
+          ? 'py-2 rounded-xl bg-sage text-white transition'
+          : 'py-2 rounded-xl text-inkMuted hover:text-ink transition';
+      });
+      document.getElementById('section-order-self').classList.toggle('hidden', tab !== 'self');
+      document.getElementById('section-order-family').classList.toggle('hidden', tab !== 'family');
     }
 
-    function renderRegionChips() {
-      const regions = ['All', ...new Set(allRestaurants.map((r) => r.region).filter(Boolean))];
-      document.getElementById('region-filters').innerHTML = regions
-        .map((region) => {
-          const active = region === selectedRegion;
-          return `
-            <button
-              onclick="selectRegion('${region}')"
-              class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
-                active ? 'bg-sage text-white border-sage shadow-sm' : 'bg-surface text-inkMuted border-line hover:text-ink'
-              }"
-            >
-              ${region}
-            </button>
-          `;
-        })
-        .join('');
+    function toggleFilter() {
+      filterOn = !filterOn;
+      const btn = document.getElementById('filter-toggle-btn');
+      btn.textContent = filterOn ? 'Filter: ON' : 'Filter: OFF';
+      btn.className = filterOn
+        ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-sage text-white transition'
+        : 'px-3 py-1 rounded-full text-[11px] font-bold bg-stoneBg border border-line text-inkMuted transition';
     }
 
-    function selectRegion(region) {
-      selectedRegion = region;
-      renderRegionChips();
-      renderRestaurants();
+    function renderPrefs() {
+      document.getElementById('taste-chips').innerHTML = TASTE_PREFS.map((p) => {
+        const active = activeTastePrefs.includes(p);
+        return `<button onclick="toggleTastePref('${p}')" class="px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+          active ? 'bg-sage text-white border-sage' : 'bg-stoneBg text-inkMuted border-line'
+        }">${p}</button>`;
+      }).join('');
+
+      document.getElementById('health-chips').innerHTML = HEALTH_PREFS.map((p) => {
+        const active = activeHealthPrefs.includes(p);
+        return `<button onclick="toggleHealthPref('${p}')" class="px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+          active ? 'bg-sage text-white border-sage' : 'bg-stoneBg text-inkMuted border-line'
+        }">${p}</button>`;
+      }).join('');
     }
 
-    function renderRestaurants() {
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      const filtered = allRestaurants.filter((r) => {
-        const matchesRegion = selectedRegion === 'All' || r.region === selectedRegion;
-        const styleText = (r.kitchen_capabilities?.style || '').replace(/_/g, ' ');
-        const matchesQuery =
-          !query ||
-          r.name.toLowerCase().includes(query) ||
-          (r.chef_name || '').toLowerCase().includes(query) ||
-          styleText.toLowerCase().includes(query) ||
-          (r.region || '').toLowerCase().includes(query);
-        return matchesRegion && matchesQuery;
+    function toggleTastePref(p) {
+      activeTastePrefs = activeTastePrefs.includes(p) ? activeTastePrefs.filter((x) => x !== p) : [...activeTastePrefs, p];
+      renderPrefs();
+    }
+
+    function toggleHealthPref(p) {
+      activeHealthPrefs = activeHealthPrefs.includes(p) ? activeHealthPrefs.filter((x) => x !== p) : [...activeHealthPrefs, p];
+      renderPrefs();
+    }
+
+    function renderFamilyRoster() {
+      const list = familyMembers.filter((m) => m.id !== 'share');
+      document.getElementById('family-roster-list').innerHTML = list.map((m, idx) => `
+        <div class="p-2.5 rounded-2xl bg-stoneBg border border-line flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-full bg-white border border-line text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold truncate">${m.name}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${m.role === 'Guest' ? 'bg-amberSoft text-amberInk' : 'bg-sageSoft text-sage'}">${m.role}</span>
+              </div>
+              <p class="text-[11px] text-inkMuted truncate">${m.note}</p>
+            </div>
+          </div>
+          <button onclick="toggleMember('${m.id}')" class="w-7 h-7 rounded-lg border-2 flex items-center justify-center transition ${
+            m.included ? 'bg-sage border-sage text-white' : 'bg-white border-line text-transparent'
+          }">✓</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleMember(id) {
+      const m = familyMembers.find((x) => x.id === id);
+      if (m) m.included = !m.included;
+      renderFamilyRoster();
+      renderFamilyMatrix();
+    }
+
+    function addMember() {
+      const nameEl = document.getElementById('add-name');
+      const role = document.getElementById('add-role').value;
+      const name = nameEl.value.trim();
+      if (!name) return;
+      familyMembers.push({ id: 'm' + Date.now(), name, role, included: true, note: 'Added today' });
+      nameEl.value = '';
+      renderFamilyRoster();
+      renderFamilyMatrix();
+      showToast(`Added ${name} (${role})`);
+    }
+
+    function renderSelfFlow() {
+      document.getElementById('self-filter-chips').innerHTML = SELF_FILTERS.map((f) => `
+        <button onclick="selfFilter='${f}'; renderSelfFlow();" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
+          selfFilter === f ? 'bg-sage text-white border-sage' : 'bg-stoneBg text-inkMuted border-line'
+        }">${f}</button>
+      `).join('');
+
+      const list = KITCHENS.filter((k) => {
+        if (selfFilter === 'Recent') return k.recent;
+        if (selfFilter === 'Favorite') return k.fav;
+        if (selfFilter === '10 mi') return k.miles <= 10;
+        if (selfFilter === '20 mi') return k.miles <= 20;
+        return true;
       });
 
-      const grid = document.getElementById('restaurant-grid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-inkMuted">No matching kitchens found.</div>`;
-        return;
-      }
+      document.getElementById('self-kitchen-grid').innerHTML = list.map((k) => `
+        <div class="p-3 rounded-2xl bg-stoneBg border border-line space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-ink">${k.name}</p>
+              <p class="text-[11px] text-inkMuted">${k.miles} mi · ${k.load}</p>
+            </div>
+            <span class="text-xs text-amber-500">${k.fav ? '★' : '☆'}</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-line/60">
+            <span class="text-[11px] text-inkMuted">${k.menu[0].name}</span>
+            <button onclick="addToCart('${k.name}', '${k.menu[0].name}', ${k.menu[0].price}, 'Self')" class="px-2.5 py-1 rounded-lg bg-sage text-white text-[10px] font-bold">+ Add</button>
+          </div>
+        </div>
+      `).join('');
+    }
 
-      grid.innerHTML = filtered
-        .map((r) => {
-          const isCalm = (r.kitchen_load || 'Calm').toLowerCase().includes('calm');
-          const styleLabel = (r.kitchen_capabilities?.style || 'kitchen').replace(/_/g, ' ');
-          const badgeClass = isCalm ? 'bg-sageSoft text-sage' : 'bg-amberSoft text-amberInk';
+    function renderFamilyFavPicker() {
+      const favs = KITCHENS.filter((k) => k.fav);
+      document.getElementById('fam-fav-picker').innerHTML = favs.map((k) => `
+        <button onclick="selectedFamKitchenId='${k.id}'; matrixQty={}; renderFamilyFavPicker(); renderFamilyMatrix();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${
+          selectedFamKitchenId === k.id ? 'bg-sage text-white border-sage shadow-sm' : 'bg-stoneBg text-inkMuted border-line'
+        }">★ ${k.name}</button>
+      `).join('');
+    }
+
+    function adjustMatrix(itemId, colId, delta) {
+      if (!matrixQty[itemId]) matrixQty[itemId] = {};
+      matrixQty[itemId][colId] = Math.max(0, (matrixQty[itemId][colId] || 0) + delta);
+      renderFamilyMatrix();
+    }
+
+    function renderFamilyMatrix() {
+      const kitchen = KITCHENS.find((k) => k.id === selectedFamKitchenId) || KITCHENS[0];
+      const cols = familyMembers.filter((m) => m.id === 'share' || m.included);
+      const totals = {};
+      cols.forEach((c) => { totals[c.id] = 0; });
+      let grand = 0;
+
+      const rows = kitchen.menu.map((item) => {
+        const cells = cols.map((c) => {
+          const q = (matrixQty[item.id] && matrixQty[item.id][c.id]) || 0;
+          totals[c.id] += q * item.price;
+          grand += q * item.price;
           return `
-            <article
-              onclick="openMenuModal('${r.id}')"
-              class="bg-surface rounded-3xl border border-line p-4 shadow-sm hover:shadow-md hover:border-sage/40 transition cursor-pointer flex flex-col justify-between gap-3"
-            >
-              <div>
-                <div class="flex items-start justify-between gap-2">
-                  <span class="px-2 py-0.5 rounded-full bg-stoneBg text-inkMuted text-[10px] font-semibold uppercase tracking-wide">${r.region || 'Bay Area'}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">${r.kitchen_load || 'Calm'}</span>
-                </div>
-                <h3 class="text-base font-bold text-ink mt-2.5 leading-snug">${r.name}</h3>
-                <p class="text-xs text-inkMuted mt-0.5">${r.chef_name || 'Main Kitchen Line'}</p>
+            <td class="px-1.5 py-2 text-center">
+              <div class="inline-flex items-center gap-1 rounded-lg border px-1 py-0.5 ${q > 0 ? 'bg-sageSoft border-sage/30' : 'bg-white border-line'}">
+                <button onclick="adjustMatrix('${item.id}','${c.id}',-1)" class="w-4 text-[11px] font-bold">−</button>
+                <span class="w-3 text-[11px] font-bold ${q > 0 ? 'text-sage' : 'text-inkMuted'}">${q}</span>
+                <button onclick="adjustMatrix('${item.id}','${c.id}',1)" class="w-4 text-[11px] font-bold">+</button>
               </div>
-              <div class="flex items-center justify-between pt-2 border-t border-line/70">
-                <span class="text-[11px] text-inkMuted capitalize">${styleLabel}</span>
-                <span class="text-xs font-semibold text-sage">View Menu →</span>
-              </div>
-            </article>
+            </td>
           `;
-        })
-        .join('');
+        }).join('');
+        return `<tr class="border-t border-line/70"><td class="pl-3 pr-2 py-2"><p class="text-xs font-semibold">${item.name}</p><p class="text-[10px] font-bold text-sage">$${(item.price/100).toFixed(2)}</p></td>${cells}</tr>`;
+      }).join('');
+
+      document.getElementById('family-matrix-wrap').innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-stoneBg text-[10px] font-bold uppercase text-inkMuted">
+              <th class="pl-3 pr-2 py-2">Menu</th>
+              ${cols.map((c) => `<th class="px-1.5 py-2 text-center whitespace-nowrap">${c.name.split(' ')[0]}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="bg-white/80">${rows}</tbody>
+          <tfoot>
+            <tr class="border-t-2 border-line bg-sageSoft/60">
+              <td class="pl-3 pr-2 py-2 text-xs font-extrabold">Sum</td>
+              ${cols.map((c) => `<td class="px-1.5 py-2 text-center text-xs font-extrabold text-sage">$${(totals[c.id]/100).toFixed(2)}</td>`).join('')}
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      document.getElementById('matrix-grand-total').textContent = `$${(grand / 100).toFixed(2)}`;
     }
 
-    async function openMenuModal(restaurantId) {
-      const restaurant = allRestaurants.find((r) => r.id === restaurantId);
-      if (!restaurant) return;
-      document.getElementById('modal-region').textContent = restaurant.region || 'Bay Area';
-      document.getElementById('modal-name').textContent = restaurant.name;
-      document.getElementById('modal-chef').textContent = `${restaurant.chef_name || ''} · ${restaurant.kitchen_load || 'Calm'}`;
-      const listEl = document.getElementById('modal-menu-list');
-      listEl.innerHTML = `<p class="text-xs text-inkMuted text-center py-6">Loading menu items...</p>`;
-      document.getElementById('menu-modal').classList.remove('hidden');
-
-      try {
-        const { data, error } = await sb
-          .from('menu_items')
-          .select('*')
-          .eq('restaurant_id', restaurantId)
-          .eq('is_active', true);
-        if (error) throw error;
-        if (!data || data.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-inkMuted text-center py-6">No active dishes listed yet.</p>`;
-          return;
-        }
-        listEl.innerHTML = data
-          .map((item) => {
-            const price = item.price_cents ? `$${(item.price_cents / 100).toFixed(2)}` : '$0.00';
-            const tags = (item.dietary_tags || [])
-              .map((t) => `<span class="px-2 py-0.5 rounded-full bg-sageSoft text-sage text-[10px] font-medium">${t.replace(/_/g, ' ')}</span>`)
-              .join('');
-            const safeRest = restaurant.name.replace(/'/g, "\\'");
-            const safeItem = item.name.replace(/'/g, "\\'");
-            return `
-              <div class="p-3.5 rounded-2xl bg-stoneBg border border-line flex items-start justify-between gap-3">
-                <div class="space-y-1.5">
-                  <h4 class="text-sm font-semibold text-ink leading-snug">${item.name}</h4>
-                  <p class="text-xs text-inkMuted">${item.description || ''}</p>
-                  ${tags ? `<div class="flex flex-wrap gap-1">${tags}</div>` : ''}
-                </div>
-                <div class="flex flex-col items-end gap-2 shrink-0">
-                  <span class="text-sm font-bold text-sage">${price}</span>
-                  <button
-                    onclick="addToCart('${item.id}', '${safeRest}', '${safeItem}', ${item.price_cents || 0})"
-                    class="px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-90 transition"
-                  >
-                    + Add
-                  </button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      } catch (err) {
-        listEl.innerHTML = `<p class="text-xs text-red-600 py-4">Error loading menu: ${err.message}</p>`;
-      }
+    function commitMatrix() {
+      const kitchen = KITCHENS.find((k) => k.id === selectedFamKitchenId);
+      const cols = familyMembers.filter((m) => m.id === 'share' || m.included);
+      let count = 0;
+      kitchen.menu.forEach((item) => {
+        cols.forEach((c) => {
+          const q = (matrixQty[item.id] && matrixQty[item.id][c.id]) || 0;
+          if (q > 0) {
+            cart.push({ kitchen: kitchen.name, name: item.name, price: item.price, qty: q, forWho: c.name });
+            count += q;
+          }
+        });
+      });
+      if (!count) return showToast('Tap + in the matrix first.');
+      matrixQty = {};
+      renderFamilyMatrix();
+      renderCart();
+      showToast(`Committed ${count} item${count > 1 ? 's' : ''} to Cart!`);
     }
 
-    function closeMenuModal() {
-      document.getElementById('menu-modal').classList.add('hidden');
+    function agentOrderSelf() {
+      addToCart('Lazy Dog Kitchen', 'Grilled Lemon Chicken', 2350, 'Self (Agent)');
+      showToast('✨ Agent added your low-sodium match!');
+    }
+
+    function agentOrderFamily() {
+      const k = KITCHENS[1];
+      cart.push({ kitchen: k.name, name: k.menu[0].name, price: k.menu[0].price, qty: 1, forWho: 'Share (Agent)' });
+      cart.push({ kitchen: k.name, name: k.menu[1].name, price: k.menu[1].price, qty: 1, forWho: 'Jun (Me)' });
+      renderCart();
+      showToast('✨ Agent built a balanced Family order!');
+    }
+
+    function addToCart(kitchen, name, price, forWho) {
+      cart.push({ kitchen, name, price, qty: 1, forWho });
+      renderCart();
+      showToast(`Added ${name}`);
     }
 
     function toggleCartDrawer() {
       document.getElementById('cart-drawer').classList.toggle('hidden');
     }
 
-    function addToCart(id, restaurantName, itemName, priceCents) {
-      const existing = cart.find((i) => i.id === id);
-      if (existing) existing.qty += 1;
-      else cart.push({ id, restaurantName, itemName, priceCents, qty: 1 });
-      renderCart();
-      showToast(`Added "${itemName}"`, 'success');
-    }
-
-    function updateQty(id, delta) {
-      const item = cart.find((i) => i.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter((i) => i.id !== id);
-      renderCart();
-    }
-
-    function clearCart() {
-      cart = [];
-      renderCart();
-    }
-
     function renderCart() {
-      const count = cart.reduce((sum, i) => sum + i.qty, 0);
-      const totalCents = cart.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
-      document.getElementById('cart-count-badge').textContent = count;
-      document.getElementById('cart-total').textContent = `$${(totalCents / 100).toFixed(2)}`;
-
-      const container = document.getElementById('cart-items');
-      if (cart.length === 0) {
-        container.innerHTML = `<div class="text-center py-12 text-xs text-inkMuted">Your order is empty. Tap any kitchen to add dishes.</div>`;
-        return;
-      }
-
-      container.innerHTML = cart
-        .map(
-          (i) => `
-            <div class="p-3 rounded-2xl bg-stoneBg border border-line flex items-start justify-between gap-3">
-              <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-inkMuted">${i.restaurantName}</p>
-                <h4 class="text-sm font-semibold text-ink leading-snug">${i.itemName}</h4>
-                <p class="text-xs text-sage font-bold mt-0.5">$${((i.priceCents * i.qty) / 100).toFixed(2)}</p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="updateQty('${i.id}', -1)" class="w-7 h-7 rounded-lg bg-surface border border-line text-xs font-bold hover:bg-line">−</button>
-                <span class="w-5 text-center text-xs font-bold">${i.qty}</span>
-                <button onclick="updateQty('${i.id}', 1)" class="w-7 h-7 rounded-lg bg-surface border border-line text-xs font-bold hover:bg-line">+</button>
-              </div>
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-badge').textContent = count;
+      document.getElementById('cart-total').textContent = `$${(total / 100).toFixed(2)}`;
+      document.getElementById('cart-items').innerHTML = cart.length === 0
+        ? `<p class="text-xs text-inkMuted text-center py-10">Cart is empty.</p>`
+        : cart.map((i) => `
+          <div class="p-3 rounded-2xl bg-stoneBg border border-line flex justify-between items-center text-xs">
+            <div>
+              <span class="px-1.5 py-0.5 rounded bg-sageSoft text-sage text-[10px] font-bold">${i.forWho}</span>
+              <p class="font-bold mt-1">${i.qty}× ${i.name}</p>
+              <p class="text-[11px] text-inkMuted">${i.kitchen}</p>
             </div>
-          `
-        )
-        .join('');
+            <span class="font-bold text-sage">$${((i.price * i.qty) / 100).toFixed(2)}</span>
+          </div>
+        `).join('');
     }
 
-    function copySoloOrder() {
-      if (cart.length === 0) return showToast('Add dishes to your order first.', 'error');
-      const note = document.getElementById('solo-note').value.trim();
-      const totalCents = cart.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
-      const lines = [
-        'DiningArc™ Solo Order (DasS)',
-        note ? `Note: ${note}` : null,
-        '---',
-        ...cart.map((i) => `• ${i.qty}x ${i.itemName} (${i.restaurantName}) — $${((i.priceCents * i.qty) / 100).toFixed(2)}`),
-        '---',
-        `Est. Total: $${(totalCents / 100).toFixed(2)}`,
-      ].filter(Boolean);
+    function copyCartSummary() {
+      const lines = cart.map((i) => `• [${i.forWho}] ${i.qty}x ${i.name} (${i.kitchen})`);
       const ta = document.createElement('textarea');
-      ta.value = lines.join('\n');
+      ta.value = `DiningArc™ Order:\n${lines.join('\n')}`;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('Order copied!', 'success');
+      showToast('Order summary copied!');
     }
+
+    renderPrefs();
+    renderDietPlan();
+    renderFamilyRoster();
+    renderSelfFlow();
+    renderFamilyFavPicker();
+    renderFamilyMatrix();
+    renderCart();
   </script>
 </body>
 </html>
